@@ -8,7 +8,7 @@ const { test, expect } = require("@playwright/test");
 const initialsOf = (name) => name.trim().split(/\s+/).map((w) => w[0]).join("").toUpperCase();
 
 test("practicing Research Seminar to 6 of 6 shows Class complete", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./"); // "./" so it also works when the app lives in a folder, like /NameParker/ on GitHub Pages
 
   await page.getByRole("button", { name: /Moderator controls/ }).click();
   await page.getByRole("button", { name: "Reset all progress" }).click();
