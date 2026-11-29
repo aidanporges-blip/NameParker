@@ -13,7 +13,7 @@ function fakeElement() {
   return { innerHTML: "", textContent: "", value: "", scrollTop: 0, style: {}, classList: { toggle() {} }, focus() {} };
 }
 
-// Load data.js, storage.js and app.js into one sandbox, the way index.html loads them.
+// Load data.js, storage.js, views.js and app.js into one sandbox, the way index.html loads them.
 function loadApp() {
   const store = new Map();
   const sandbox = {
@@ -36,7 +36,7 @@ function loadApp() {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const file of ["data.js", "storage.js", "app.js"]) {
+  for (const file of ["data.js", "storage.js", "views.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, file), "utf8"), sandbox, { filename: file });
   }
   return (code) => vm.runInContext(code, sandbox);

@@ -1,4 +1,4 @@
-/* Loads the real app files (data.js, storage.js, app.js) into a sandbox, the way index.html loads them,
+/* Loads the real app files (data.js, storage.js, views.js, app.js) into a sandbox, the way index.html loads them,
    with a fake page and fake browser storage. No browser needed. Returns run(code), which runs code inside
    the app and hands back the result, e.g. run("isComplete") gives you the real isComplete function. */
 
@@ -37,7 +37,7 @@ function loadApp() {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const file of ["data.js", "storage.js", "app.js"]) {
+  for (const file of ["data.js", "storage.js", "views.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, file), "utf8"), sandbox, { filename: file });
   }
   return (code) => vm.runInContext(code, sandbox);
