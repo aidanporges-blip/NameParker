@@ -71,15 +71,19 @@ function writeLog(log) {
 
 // True if this browser lets the app save the log. Checked up front so the moderator can see
 // "logging is off" before a session starts, not at Export time when the session is already lost.
+// Checked once per page load: the moderator panel asks on every redraw, and each check writes to storage.
+let logAvailable = null;
 function canLog() {
+  if (logAvailable !== null) return logAvailable;
   try {
     const probe = "guess-hoo-log-probe";
     window.localStorage.setItem(probe, "1");
     window.localStorage.removeItem(probe);
-    return true;
+    logAvailable = true;
   } catch (e) {
-    return false;
+    logAvailable = false;
   }
+  return logAvailable;
 }
 
 // Adds one event, stamped with the current time. `fields` holds the event's own details.
