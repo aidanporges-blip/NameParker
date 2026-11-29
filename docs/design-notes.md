@@ -83,14 +83,14 @@ Each of these stories has a happy-path scenario and at least one "goes wrong" sc
 
 ### B1. Key MVC components
 
-All of the UX sits in **one MVC**, in three plain JavaScript files loaded by `index.html` in this order:
+All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `index.html` in this order (`data.js`, `storage.js`, `views.js`, `app.js`):
 
 | Part | File | What it does |
 |---|---|---|
 | **Model** | `data.js` | The fake classes and students (`initialSections()`), the student record (`makeStudent()`), starting progress for the demo (`seedProgress()`), and the fake Canvas courses (`CANVAS_COURSES`, `canvasRoster()`). |
 | **Persistence** | `storage.js` | The only place the app saves or loads: progress (`loadProgress()`, `saveProgress()`, `clearProgress()`) and the session log (`logEvent()`, `loadEvents()`, `exportEvents()`, `clearEvents()`). Today it uses the browser's local storage; swapping in a real database would change only this file. |
 | **Controller** | `app.js` | The app `state`, the rules (`needsPractice`, `wasMissed`, `isComplete`, `coverageOf`, `isBehindPace`), the practice engine (`startPractice`, `chooseStudent`, `buildOptions`, `answer`, `nextQuestion`), and one `ACTIONS` table that every button calls (25 actions, such as `answer`, `launch`, `coldCallGenerate`). |
-| **Views** | `app.js` | Seven screen functions (`homeScreen`, `classScreen`, `sectionMenuScreen`, `practiceScreen`, `progressScreen`, `addClassScreen`, `coldCallScreen`) that each return HTML for the current state, drawn by `render()`. |
+| **Views** | `views.js` | Seven screen functions (`homeScreen`, `classScreen`, `sectionMenuScreen`, `practiceScreen`, `progressScreen`, `addClassScreen`, `coldCallScreen`), the moderator panel, and the small pieces they share (icons, pills, the coverage ring, the cold call wheel). Each returns HTML for the current state and changes nothing; `render()` in `app.js` draws it. |
 
 **How a tap flows:** the button's `data-action` → the matching `ACTIONS` entry → it updates `state` (often through a rule or the practice engine) → `saveProgress()` if saved data changed → `render()` redraws the screen. `render()` only draws; it never saves.
 
@@ -255,7 +255,7 @@ Today's choice (fake data, kept on the device) keeps the prototype clear of stud
 | Idea | How the code does it | Weak spots |
 |---|---|---|
 | **DRY** | One rule for each question: `needsPractice` (not yet Sure), `wasMissed` (missed at least once), `isComplete` (everyone Sure), used everywhere instead of repeating the checks. | Some screen text and markup are repeated across screens. |
-| **Separation of concerns** | Model in `data.js`, saving in `storage.js`, controller and views in `app.js`. `render()` only draws; saving happens where data changes. Choosing the next student (`chooseStudent`) is separate from building the answer buttons (`buildOptions`). | `app.js` is about 1,260 lines with the controller and seven views together, and some screens contain small decisions. |
-| **Dependency direction** | `app.js` depends on `data.js` and `storage.js`; neither depends back on the UI. Only `storage.js` touches browser storage (a team rule in `CLAUDE.md`). | Views read `state` directly rather than being handed what they need. |
-| **Readability** | Plain names and short comments that explain why. | The long `app.js` file. |
+| **Separation of concerns** | Model in `data.js`, saving in `storage.js`, views in `views.js` (about 610 lines), controller in `app.js` (about 810 lines). Views only return HTML and never change state; `render()` only draws; saving happens where data changes. Choosing the next student (`chooseStudent`) is separate from building the answer buttons (`buildOptions`). | Some screens still contain small decisions (for example, which recap lines to show). |
+| **Dependency direction** | `app.js` depends on `data.js` and `storage.js`; neither depends back on the UI. Only `storage.js` touches browser storage (a team rule in `CLAUDE.md`). | Views read `state` and call a few rules in `app.js` (such as `coverageOf`, `isBehindPace`) directly, rather than being handed what they need. |
+| **Readability** | Plain names and short comments that explain why. Screens and logic are in separate files. | `app.js` is still the longest file, with state, rules, the practice engine, cold call and all 25 actions together. |
 | **Determinism** | Randomness is deliberate (which student comes next, cold call picks), so tests check behavior over many runs (500 or 1,000) or set up the state directly, instead of expecting one exact sequence. | Student IDs and picks use `Math.random()`, so two runs of the app differ; a seeded random source would make runs repeatable. |
