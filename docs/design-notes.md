@@ -88,7 +88,7 @@ All of the UX sits in **one MVC**, in three plain JavaScript files loaded by `in
 | Part | File | What it does |
 |---|---|---|
 | **Model** | `data.js` | The fake classes and students (`initialSections()`), the student record (`makeStudent()`), starting progress for the demo (`seedProgress()`), and the fake Canvas courses (`CANVAS_COURSES`, `canvasRoster()`). |
-| **Persistence** | `storage.js` | The only place the app saves or loads: `loadProgress()`, `saveProgress()`, `clearProgress()`. Today it uses the browser's local storage; swapping in a real database would change only this file. |
+| **Persistence** | `storage.js` | The only place the app saves or loads: progress (`loadProgress()`, `saveProgress()`, `clearProgress()`) and the session log (`logEvent()`, `loadEvents()`, `exportEvents()`, `clearEvents()`). Today it uses the browser's local storage; swapping in a real database would change only this file. |
 | **Controller** | `app.js` | The app `state`, the rules (`needsPractice`, `wasMissed`, `isComplete`, `coverageOf`, `isBehindPace`), the practice engine (`startPractice`, `chooseStudent`, `buildOptions`, `answer`, `nextQuestion`), and one `ACTIONS` table that every button calls (25 actions, such as `answer`, `launch`, `coldCallGenerate`). |
 | **Views** | `app.js` | Seven screen functions (`homeScreen`, `classScreen`, `sectionMenuScreen`, `practiceScreen`, `progressScreen`, `addClassScreen`, `coldCallScreen`) that each return HTML for the current state, drawn by `render()`. |
 
@@ -134,7 +134,7 @@ All of the UX sits in **one MVC**, in three plain JavaScript files loaded by `in
 
 Status words in the UI map to the stored values: New = `new`, Shaky = `learning`, Sure = `confident`.
 
-**How it's stored:** `storage.js` saves exactly these fields as one JSON entry in the browser's local storage, under `guess-hoo-progress-v1`: `sections`, `activeKey`, `week`, `mode`, `duration`, `namesFilter`. Everything else is rebuilt on load. Data stays on that device and that browser only.
+**How it's stored:** `storage.js` saves exactly these fields as one JSON entry in the browser's local storage, under `guess-hoo-progress-v1`: `sections`, `activeKey`, `week`, `mode`, `duration`, `namesFilter`. Everything else is rebuilt on load. Data stays on that device and that browser only. The session log is saved separately, under `guess-hoo-log-v1`: up to 5,000 timestamped events (round start, first face, answer, round end), which Reset all progress does not clear.
 
 ### B4. Big-hitter algorithms
 
@@ -186,7 +186,7 @@ Status words in the UI map to the stored values: New = `new`, Shaky = `learning`
 | **Google Fonts (Inter)** | The app's typeface | Borrow: free, quick, nothing to maintain. |
 | **Web Speech API** (`speechSynthesis`, built into browsers) | "Hear how to say it" | Borrow: no cost or keys. Limitation: it's a computer voice guessing from the spelling, not the student's own pronunciation. |
 | **GitHub Pages** | Hosting the live app | Borrow: free hosting that deploys on merge. |
-| **GitHub Actions** | Running the tests on every push and pull request | Borrow: free for this repository, no servers to run. |
+| **GitHub Actions** | Running the tests on every push and pull request, and the daily live-site check | Borrow: free for this repository, no servers to run. |
 | **Playwright** (tests only, version 1.64.1) | The browser system test | Borrow: the standard tool for scripted browser tests. It is never sent to users. |
 
 We don't offer an API or package to others. Built ourselves: everything in the app.
@@ -198,7 +198,7 @@ We don't offer an API or package to others. Built ourselves: everything in the a
 | **Canvas (LMS)** | Today: "Add a class" imports one of three **fake** Canvas courses from `data.js`, and "Re-sync" only updates the "last synced" time. Real version: the Canvas REST API (course list and roster with photos) with the instructor's permission (OAuth). | Simulated |
 | **Browser storage** | `storage.js` reads and writes one JSON entry in local storage. | Built |
 | **Speech** | The browser's `speechSynthesis` API, called by the speaker buttons. | Built |
-| **CSV export** (answer log for usability sessions) | A file download from Moderator controls. | Pending (PR #3) |
+| **CSV export** (answer log for usability sessions) | Export log in Moderator controls downloads a CSV file, one row per event. | Built (PR #13, from #3) |
 | **Calendar** (for the planned coach: "my ten o'clock") | Would read the instructor's class schedule. | Not built (Wizard of Oz only) |
 
 ---
@@ -219,11 +219,11 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 | 6. Back on **Today** | The class marked Complete with a green check | `homeScreen` | (same as step 4) |
 | 7. **Random cold call** in class | The wheel lands on a student; nobody repeats until everyone's called | `coldCallScreen`, `coldCallGenerate`, `coldCallSpin` | Professors who generate a cold-call list in a week |
 
-**Gap:** the OECs are defined but not yet measured. Nothing records these behaviors automatically; today they come from watching usability sessions. The answer log (PR #3) is the first step toward measuring them.
+**Measuring the OECs:** the session log records each round and answer with a timestamp, and Export log (in Moderator controls) downloads it as a CSV. From it we can compute rounds completed within the chosen time (each round's end reason and seconds played against its duration), previously missed names later answered correctly (answer rows per student), time to first face, and which sections were practiced. It covers moderated sessions on one device; there is no usage data from real users at scale yet.
 
 ### D2. Data
 
-**What we create and keep:** for each class, the students' practice status and miss counts, plus a few settings, saved only in that browser on that device. All names are fake; there are no photos (initials stand in for faces). Cold call history is kept in memory only and is cleared on refresh. We don't create accounts, collect emails, or send anything to a server.
+**What we create and keep:** for each class, the students' practice status and miss counts, plus a few settings, saved only in that browser on that device. All names are fake; there are no photos (initials stand in for faces). Cold call history is kept in memory only and is cleared on refresh. The session log, for moderated usability sessions, keeps answer events with the fake student names on the device until a moderator exports or clears it. We don't create accounts, collect emails, or send anything to a server.
 
 **Richer sources we considered, and who would hold the data:**
 
@@ -246,7 +246,7 @@ Today's choice (fake data, kept on the device) keeps the prototype clear of stud
 
 **How we would know it broke:**
 - **Before release:** the required tests, covering class complete, re-ask within two questions, and cold call fairness and limits. A deliberate break (PR #9) turned the check red on the exact failing test.
-- **After release:** not yet. There is no error reporting and no usage data, so a broken screen or a drop in an OEC would only show up in a usability session or a teammate's report. Next steps: the answer log (PR #3) to measure the OECs from real sessions, and a simple error report for crashes.
+- **After release:** the Live site check workflow runs the same browser test against the deployed site every day at 12:00 UTC and right after each deploy, and GitHub emails the team if a class can no longer reach "Class complete". The session log from moderated sessions shows whether an OEC drops. Not covered yet: errors on users' own phones (there is no crash reporting) and usage at scale.
 
 ---
 
