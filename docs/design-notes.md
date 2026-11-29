@@ -198,7 +198,7 @@ We don't offer an API or package to others. Built ourselves: everything in the a
 | **Canvas (LMS)** | Today: "Add a class" imports one of three **fake** Canvas courses from `data.js`, and "Re-sync" only updates the "last synced" time. Real version: the Canvas REST API (course list and roster with photos) with the instructor's permission (OAuth). | Simulated |
 | **Browser storage** | `storage.js` reads and writes one JSON entry in local storage. | Built |
 | **Speech** | The browser's `speechSynthesis` API, called by the speaker buttons. | Built |
-| **CSV export** (answer log for usability sessions) | Export log in Moderator controls downloads a CSV file, one row per event. | Built (PR #13, from #3) |
+| **CSV export** (answer log for usability sessions) | Export log in Moderator controls downloads a CSV file, one row per event, including any errors. | Built (PR #13, from #3) |
 | **Calendar** (for the planned coach: "my ten o'clock") | Would read the instructor's class schedule. | Not built (Wizard of Oz only) |
 
 ---
@@ -223,7 +223,7 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 
 ### D2. Data
 
-**What we create and keep:** for each class, the students' practice status and miss counts, plus a few settings, saved only in that browser on that device. All names are fake; there are no photos (initials stand in for faces). Cold call history is kept in memory only and is cleared on refresh. The session log, for moderated usability sessions, keeps answer events with the fake student names on the device until a moderator exports or clears it. We don't create accounts, collect emails, or send anything to a server.
+**What we create and keep:** for each class, the students' practice status and miss counts, plus a few settings, saved only in that browser on that device. All names are fake; there are no photos (initials stand in for faces). Cold call history is kept in memory only and is cleared on refresh. The session log, for moderated usability sessions, keeps answer events with the fake student names on the device until a moderator exports or clears it, along with any error messages from the app. We don't create accounts, collect emails, or send anything to a server.
 
 **Richer sources we considered, and who would hold the data:**
 
@@ -246,7 +246,7 @@ Today's choice (fake data, kept on the device) keeps the prototype clear of stud
 
 **How we would know it broke:**
 - **Before release:** the required tests, covering class complete, re-ask within two questions, and cold call fairness and limits. A deliberate break (PR #9) turned the check red on the exact failing test.
-- **After release:** the Live site check workflow runs the same browser test against the deployed site every day at 12:00 UTC and right after each deploy, and GitHub emails the team if a class can no longer reach "Class complete". The session log from moderated sessions shows whether an OEC drops. Not covered yet: errors on users' own phones (there is no crash reporting) and usage at scale.
+- **After release:** the Live site check workflow runs the same browser test against the deployed site every day at 12:00 UTC and right after each deploy, and GitHub emails the team if a class can no longer reach "Class complete". The session log from moderated sessions shows whether an OEC drops. If the app's code breaks on a phone, the error (its message, and which file and line) is saved in the session log as an `error` row, and Moderator controls shows the count on the Export button ("Export log (42 events, 1 error)"); repeats are logged once, and at most 20 errors per page load. Not covered yet: errors on phones outside moderated sessions never reach the team, because nothing is sent to a server, and there is no usage data at scale.
 
 ---
 

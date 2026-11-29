@@ -15,7 +15,10 @@ function fakeElement() {
 
 function loadApp() {
   const store = new Map();
+  const windowListeners = {}; // e.g. { error: [fn] }, so a test can fire a fake error
   const sandbox = {
+    addEventListener: (type, fn) => (windowListeners[type] = windowListeners[type] || []).push(fn),
+    fireWindowEvent: (type, event) => (windowListeners[type] || []).forEach((fn) => fn(event)),
     document: {
       getElementById: () => fakeElement(),
       querySelector: () => fakeElement(),
