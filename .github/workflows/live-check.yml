@@ -1,0 +1,28 @@
+# Checks the LIVE site (GitHub Pages), not this repository's code: every morning, after each deploy,
+# and whenever someone starts it by hand. It runs the same browser test as the Tests workflow against
+# https://aidanporges-blip.github.io/NameParker/. If the live site can no longer get a class to
+# "Class complete", the run fails and GitHub emails the team. No keys or secrets.
+name: Live site check
+
+on:
+  schedule:
+    - cron: "0 12 * * *" # every day at 12:00 UTC (7 or 8 am Eastern)
+  page_build: # right after GitHub Pages publishes a new version
+  workflow_dispatch: # a "Run workflow" button on the Actions tab
+
+jobs:
+  live:
+    name: Live site check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4 # gets the test files (the app under test is the live site)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sleep 60 # give a fresh deploy a minute to reach GitHub's servers
+        if: github.event_name == 'page_build'
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:system
+        env:
+          LIVE_URL: https://aidanporges-blip.github.io/NameParker/
