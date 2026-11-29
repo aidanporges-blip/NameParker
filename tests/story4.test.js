@@ -17,6 +17,7 @@ function fakeElement() {
 function loadApp() {
   const store = new Map();
   const sandbox = {
+    addEventListener() {}, // window listeners (error reporting); not used here
     document: {
       getElementById: () => fakeElement(),
       querySelector: () => fakeElement(),

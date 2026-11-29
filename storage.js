@@ -48,7 +48,8 @@ function clearProgress() {
 const LOG_KEY = "guess-hoo-log-v1";
 const LOG_MAX_EVENTS = 5000; // keep the newest 5,000 so storage can't fill up
 const LOG_COLUMNS = ["timestamp", "round", "event", "section", "mode", "duration", "names", "ms",
-  "student_id", "student_name", "result", "new_status", "reason", "score", "seconds_played"];
+  "student_id", "student_name", "result", "new_status", "reason", "score", "seconds_played",
+  "message", "where"]; // message and where: for "error" events (what broke, and which file and line)
 
 function readLog() {
   try {

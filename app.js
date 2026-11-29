@@ -6,6 +6,44 @@ const DURATIONS = [1, 5, 10]; // timed round lengths, in minutes
 const COLD_CALL_MAX = 30; // most names in one cold call list when names can repeat
 const SPIN_MS = 1600; // how long the cold call wheel spins for each name
 
+/* ---------------- Error reporting ----------------
+   If something breaks on a phone, save it in the session log so it shows up in Export log.
+   Set up first, before the state below is built, so errors while the app starts are caught too. */
+
+const MAX_ERRORS_PER_LOAD = 20; // an error on every tap shouldn't fill the log
+const loggedErrors = new Set(); // "message @ where" already logged since the page loaded
+
+function logError(message, where) {
+  const key = `${message} @ ${where}`;
+  if (loggedErrors.has(key) || loggedErrors.size >= MAX_ERRORS_PER_LOAD) return;
+  loggedErrors.add(key);
+  logEvent("error", { message, where, section: currentSectionKey() });
+}
+
+// The class in use, or "" if the error happened before the app state was built.
+function currentSectionKey() {
+  try {
+    return state.activeKey; // throws while `state` (below) doesn't exist yet
+  } catch (e) {
+    return "";
+  }
+}
+
+// "https://…/NameParker/app.js", line 12 → "app.js:12"
+function errorPlace(file, line) {
+  return file ? `${String(file).split("/").pop()}:${line || "?"}` : "";
+}
+
+window.addEventListener("error", (e) => {
+  logError(e.message || "Unknown error", errorPlace(e.filename, e.lineno));
+});
+
+// Errors in code that runs later (promises), which the "error" event doesn't see.
+window.addEventListener("unhandledrejection", (e) => {
+  const reason = e.reason;
+  logError(reason && reason.message ? reason.message : String(reason), "promise");
+});
+
 /* ---------------- State ---------------- */
 
 const state = {
@@ -1044,6 +1082,9 @@ function moderatorPanel() {
   // Shown on the collapsed toggle too, so a moderator sees it before the session, without opening the panel.
   // ("Moderator · logging off" is the longest label that fits on one line in the 180px phone panel.)
   const loggingOff = !canLog();
+  const events = loadEvents();
+  const errors = events.filter((e) => e.event === "error").length;
+  const logCount = `${events.length} events${errors ? `, ${errors} error${errors === 1 ? "" : "s"}` : ""}`;
   return `<div class="mod">
     <button class="mod-toggle${loggingOff ? " warn" : ""}" data-action="toggleMod" aria-expanded="${state.modOpen}">${state.modOpen ? "Hide moderator controls ▴" : loggingOff ? "Moderator · logging off ▾" : "Moderator controls ▾"}</button>
     ${state.modOpen
@@ -1056,7 +1097,7 @@ function moderatorPanel() {
           ${loggingOff
             ? '<p class="mod-note warn" role="status">Logging is off in this browser, so nothing from this session will be saved. Open the app in a normal (not private) window, or allow this site to store data.</p>'
             : ""}
-          <button class="mod-reset mod-log" data-action="exportLog">Export log (${loadEvents().length} events)</button>
+          <button class="mod-reset mod-log" data-action="exportLog">Export log (${logCount})</button>
           ${state.confirmClear
             ? `<p class="mod-note">Not exported since the last event. Export first?</p>
                <button class="mod-reset" data-action="exportThenClear">Export, then clear</button>
