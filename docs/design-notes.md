@@ -103,7 +103,7 @@ All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `ind
 | Part | File | What it does |
 |---|---|---|
 | **Model** | `data.js` | The fake classes and students (`initialSections()`), the student record (`makeStudent()`), starting progress for the demo (`seedProgress()`), and the fake Canvas courses (`CANVAS_COURSES`, `canvasRoster()`). |
-| **Persistence** | `storage.js` | The only place the app saves or loads: progress (`loadProgress()`, `saveProgress()`, `clearProgress()`) and the session log (`logEvent()`, `loadEvents()`, `exportEvents()`, `clearEvents()`). Today it uses the browser's local storage; swapping in a real database would change only this file. |
+| **Persistence** | `storage.js` | The only place the app saves or loads: progress (`loadProgress()`, `saveProgress()`, `clearProgress()`) and the session log (`logEvent()`, `loadEvents()`, `exportEvents()`, `clearEvents()`). Today it uses the browser's local storage; swapping in a real database would change only this file. It is also the only place that sends anything off the device: an anonymous copy of the session log, to the team's Google Sheet (see C3). |
 | **Controller** | `app.js` | The app `state`, the rules (`needsPractice`, `wasMissed`, `isComplete`, `coverageOf`, `isBehindPace`), the practice engine (`startPractice`, `chooseStudent`, `buildOptions`, `answer`, `nextQuestion`), and one `ACTIONS` table that every button calls (25 actions, such as `answer`, `launch`, `coldCallGenerate`). |
 | **Views** | `views.js` | Seven screen functions (`homeScreen`, `classScreen`, `sectionMenuScreen`, `practiceScreen`, `progressScreen`, `addClassScreen`, `coldCallScreen`), the moderator panel, and the small pieces they share (icons, pills, the coverage ring, the cold call wheel). Each returns HTML for the current state and changes nothing; `render()` in `app.js` draws it. |
 
@@ -205,6 +205,7 @@ Status words in the UI map to the stored values: New = `new`, Shaky = `learning`
 | **Web Speech API** (`speechSynthesis`, built into browsers) | "Hear how to say it" | Borrow: no cost or keys. Limitation: it's a computer voice guessing from the spelling, not the student's own pronunciation. |
 | **GitHub Pages** | Hosting the live app | Borrow: free hosting that deploys on merge. |
 | **GitHub Actions** | Running the tests on every push and pull request, and the daily live-site check | Borrow: free for this repository, no servers to run. |
+| **Google Apps Script and Google Sheets** | Receiving the anonymous session log from testers' phones (`tools/apps-script/Code.gs`) | Borrow: free, no server to run, and the data stays in the team's own Google account. The script is limited to its one Sheet (`@OnlyCurrentDoc`). |
 | **Playwright** (tests only, version 1.64.1) | The browser system test | Borrow: the standard tool for scripted browser tests. It is never sent to users. |
 
 We don't offer an API or package to others. Built ourselves: everything in the app.
@@ -218,6 +219,7 @@ We don't offer an API or package to others. Built ourselves: everything in the a
 | **Speech** | The browser's `speechSynthesis` API, called by the speaker buttons. | Built |
 | **CSV export** (answer log for usability sessions) | Export log in Moderator controls downloads a CSV file, one row per event, including any errors. | Built (PR #13, from #3) |
 | **Error reporting** | The browser's `error` and `unhandledrejection` events, caught in `app.js` and saved through `logEvent()` in `storage.js`. | Built (PR #15) |
+| **Usage to the team's Sheet** | `storage.js` sends batches of log events (every 10 events, and when the page is hidden or closed) as an HTTP POST to a Google Apps Script web app, which adds them as rows to the "Guess hoo? session log" Sheet. Uses `sendBeacon`, with `fetch` as the fallback. | Built; on once the web app address is set in `storage.js` |
 | **Calendar** (for the planned coach: "my ten o'clock") | Would read the instructor's class schedule. | Not built (Wizard of Oz only) |
 
 ---
@@ -253,7 +255,7 @@ In the two cold call screenshots the floating Moderator controls button is hidde
 
 ### D2. Data
 
-**What we create and keep:** for each class, the students' practice status and miss counts, plus a few settings, saved only in that browser on that device. All names are fake; there are no photos (initials stand in for faces). Cold call history is kept in memory only and is cleared on refresh. The session log, for moderated usability sessions, keeps answer events with the fake student names on the device until a moderator exports or clears it, along with any error messages from the app. We don't create accounts, collect emails, or send anything to a server.
+**What we create and keep:** for each class, the students' practice status and miss counts, plus a few settings, saved only in that browser on that device. All names are fake; there are no photos (initials stand in for faces). Cold call history is kept in memory only and is cleared on refresh. The session log, for moderated usability sessions, keeps answer events with the fake student names on the device until a moderator exports or clears it, along with any error messages from the app. We don't create accounts or collect emails. The one thing that leaves the phone is an anonymous copy of the session log, sent to a Google Sheet the team owns: a random device ID (not tied to a person), a visit ID, and the events **without student names** (only student IDs), with error messages cut to 200 characters. Testers see a one-time notice on Today and can turn sending off in Moderator controls; automated tests never send.
 
 **Richer sources we considered, and who would hold the data:**
 
@@ -278,7 +280,7 @@ Today's choice (fake data, kept on the device) keeps the prototype clear of stud
 
 **How we would know it broke:**
 - **Before release:** the required tests, covering class complete, re-ask within two questions, and cold call fairness and limits. A deliberate break (PR #9) turned the check red on the exact failing test.
-- **After release:** the Live site check workflow runs the same browser test against the deployed site every day at 12:00 UTC and right after each deploy, and GitHub emails the team if a class can no longer reach "Class complete". The session log from moderated sessions shows whether an OEC drops. If the app's code breaks on a phone, the error (its message, and which file and line) is saved in the session log as an `error` row, and Moderator controls shows the count on the Export button ("Export log (42 events, 1 error)"); repeats are logged once, and at most 20 errors per page load. Not covered yet: errors on phones outside moderated sessions never reach the team, because nothing is sent to a server, and there is no usage data at scale.
+- **After release:** the Live site check workflow runs the same browser test against the deployed site every day at 12:00 UTC and right after each deploy, and GitHub emails the team if a class can no longer reach "Class complete". The session log from moderated sessions shows whether an OEC drops. If the app's code breaks on a phone, the error (its message, and which file and line) is saved in the session log as an `error` row, and Moderator controls shows the count on the Export button ("Export log (42 events, 1 error)"); repeats are logged once, and at most 20 errors per page load. Errors and usage from testers' own phones also reach the team's Google Sheet as they happen, with a random device ID instead of a name, unless the tester turns sending off. Not covered yet: an alert when errors arrive (someone has to look at the Sheet), and usage beyond our testers.
 
 ---
 

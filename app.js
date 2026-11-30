@@ -756,6 +756,14 @@ const ACTIONS = {
     state.confirmClear = false;
     render();
   },
+  dismissSendNotice: () => {
+    dismissSendNotice();
+    render();
+  },
+  toggleSending: () => {
+    setSending(!isSending());
+    render();
+  },
   reset: () => resetAll(),
 };
 
