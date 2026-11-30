@@ -219,7 +219,7 @@ We don't offer an API or package to others. Built ourselves: everything in the a
 | **Speech** | The browser's `speechSynthesis` API, called by the speaker buttons. | Built |
 | **CSV export** (answer log for usability sessions) | Export log in Moderator controls downloads a CSV file, one row per event, including any errors. | Built (PR #13, from #3) |
 | **Error reporting** | The browser's `error` and `unhandledrejection` events, caught in `app.js` and saved through `logEvent()` in `storage.js`. | Built (PR #15) |
-| **Usage to the team's Sheet** | `storage.js` sends batches of log events (every 10 events, and when the page is hidden or closed) as an HTTP POST to a Google Apps Script web app, which adds them as rows to the "Guess hoo? session log" Sheet. Uses `sendBeacon`, with `fetch` as the fallback. | Built and on (PR #22) |
+| **Usage to the team's Sheet** | `storage.js` sends batches of log events (at the end of each round, on Class complete and errors, after every 10 events, and when the page is hidden or closed) as an HTTP POST to a Google Apps Script web app, which adds them as rows to the "Guess hoo? session log" Sheet. Uses `sendBeacon`, with `fetch` as the fallback. | Built and on (PR #22) |
 | **Calendar** (for the planned coach: "my ten o'clock") | Would read the instructor's class schedule. | Not built (Wizard of Oz only) |
 
 ---

@@ -58,6 +58,25 @@ test("the rest are sent when the page is hidden or closed", () => {
   assert.equal(run("__beacons.length"), 2);
 });
 
+test("a short round is sent as soon as it ends, without waiting for 10 events or the page closing", () => {
+  const run = setup();
+  run(`logEvent("round_start", { round: 1, section: "D" })`);
+  logAnswers(run, 3);
+  assert.equal(run("__beacons.length"), 0, "nothing sent mid-round");
+  run(`logEvent("round_end", { round: 1, section: "D", reason: "ended early" })`);
+  assert.equal(run("__beacons.length"), 1);
+  assert.equal(run("__beacons[0].body.events.length"), 5);
+  assert.equal(run("__beacons[0].body.events[4].event"), "round_end");
+});
+
+test("Class complete and errors are sent straight away too", () => {
+  const run = setup();
+  run(`logEvent("class_complete", { round: 1, section: "D" })`);
+  run(`logEvent("error", { message: "boom", where: "app.js:1" })`);
+  assert.equal(run("__beacons.length"), 2);
+  assert.deepEqual(JSON.parse(run(`JSON.stringify(__beacons.map((b) => b.body.events[0].event))`)), ["class_complete", "error"]);
+});
+
 test("every event is still saved on the device, whether or not it is sent", () => {
   const run = setup();
   logAnswers(run, 13);
