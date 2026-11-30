@@ -144,6 +144,8 @@ function clearEvents() {
 let LOG_SEND_URL = "https://script.google.com/macros/s/AKfycbwlfQVF3nxs8I9GFITj8nyxF7tmByjGHDXEkn6wO7X2dUBpa1nHf6WzPdgzGdyITfqD/exec";
 const SEND_KEY = "guess-hoo-send-v1"; // { device, enabled, noticeSeen }
 const SEND_BATCH = 10; // send after this many events, and whenever the page is hidden or closed
+// Also send straight away after these, so a short practice reaches the Sheet as soon as it ends.
+const SEND_NOW_EVENTS = new Set(["round_end", "class_complete", "error"]);
 const SEND_FIELDS = LOG_COLUMNS.filter((c) => c !== "student_name");
 const SEND_SESSION = randomId(); // one per page load
 let sendSettingsCache = null;
@@ -210,7 +212,7 @@ function queueForSending(entry) {
     if (entry[c] !== undefined && entry[c] !== null) out[c] = String(entry[c]).slice(0, 200);
   });
   sendQueue.push(out);
-  if (sendQueue.length >= SEND_BATCH) flushSendQueue();
+  if (sendQueue.length >= SEND_BATCH || SEND_NOW_EVENTS.has(entry.event)) flushSendQueue();
 }
 
 // Sends everything queued. sendBeacon keeps working while the page closes; fetch is the fallback.
