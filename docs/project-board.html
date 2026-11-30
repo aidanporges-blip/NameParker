@@ -108,9 +108,9 @@ nav.tabs button:hover { color: var(--ink) }
       <p class="updated">Updated 30 November 2026 · from the auditor review on 29 November to now</p>
     </div>
     <div class="stats" aria-label="Summary">
-      <div class="stat"><b>15</b><span>done since audit</span></div>
+      <div class="stat"><b>19</b><span>done since audit</span></div>
       <div class="stat"><b>0</b><span>in progress</span></div>
-      <div class="stat"><b>8</b><span>in final backlog</span></div>
+      <div class="stat"><b>12</b><span>in final backlog</span></div>
       <div class="stat"><b>3</b><span>not doing</span></div>
     </div>
   </header>
@@ -124,15 +124,15 @@ nav.tabs button:hover { color: var(--ink) }
     <div class="board">
 
       <div class="col" aria-label="Final backlog">
-        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">8</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">12</span></div>
         <p class="col-note">Proposed for the Final Submission, in priority order. Owners to be picked at the team meeting.</p>
 
         <article class="card">
           <div class="chips"><span class="chip must">Must</span><span class="chip size">S</span></div>
-          <h3>Add who we tested and when to A4</h3>
-          <p>A4 describes the usability sessions and what changed, but not how many professors took part or when.</p>
-          <p class="why"><b>Why it matters:</b> Without numbers, a reader can't tell one hallway test from a real round of sessions, and it's the last gap left from the audit check.</p>
-          <div class="dod"><b>Done when:</b> A4 gives the number of testers, who they were, and the dates, in the notes and the Google Doc.</div>
+          <h3>Add when we tested and what each professor did to A4</h3>
+          <p>A4 now says three professors used an earlier prototype and that the rebuilt Hard Mode is untested. It still doesn't say when the sessions were or what each professor did.</p>
+          <p class="why"><b>Why it matters:</b> The audit marked A4 "needs some work" for exactly this: the table of surprises is stronger than the description of the sessions behind it.</p>
+          <div class="dod"><b>Done when:</b> A4 gives the dates and one line per professor on what they did, in the notes and the Google Doc.</div>
         </article>
 
         <article class="card">
@@ -146,9 +146,33 @@ nav.tabs button:hover { color: var(--ink) }
         <article class="card">
           <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
           <h3>Second round of usability sessions</h3>
-          <p>The "next round" from A4: retest the changes with more professors, with Export log on, and run each CSV through the OEC report.</p>
+          <p>The "next round" from A4: retest the changes with new professors, with Export log on, and run each CSV through the OEC report. First on the list: the rebuilt Hard Mode and the "Class complete!" card, neither tested with professors yet (audit recommendation 3).</p>
           <p class="why"><b>Why it matters:</b> One round of sessions drove most of our changes, and we haven't yet checked whether those changes actually helped professors.</p>
           <div class="dod"><b>Done when:</b> at least 3 sessions are run, and the findings and OEC numbers are in A4 and D1.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip must">Must</span><span class="chip size">L</span></div>
+          <h3>Week-one activation test with real instructors (hypothesis 1)</h3>
+          <p>Give instructors the live app for a week and count who finishes setup and starts three rounds. The audit's top recommendation.</p>
+          <p class="why"><b>Why it matters:</b> Everything else rests on whether instructors come back on their own, and three moderated sessions can't show that.</p>
+          <div class="dod"><b>Done when:</b> at least 5 instructors have had a week, and the activation rate is compared with the 40% / 50% line in A1.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip should">Should</span><span class="chip size">M</span></div>
+          <h3>Test recall a day later</h3>
+          <p>Two correct answers in one sitting make a name Sure, with no spacing. Check whether those names are still right the next day.</p>
+          <p class="why"><b>Why it matters:</b> Hypothesis 3 is about recall after two weeks; a name picked twice from four options may be recognized, not remembered (audit recommendation 6).</p>
+          <div class="dod"><b>Done when:</b> a next-day check is run with testers, and if recall drops, the rule asks for a correct answer on a second day before Sure.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip should">Should</span><span class="chip size">M</span></div>
+          <h3>Try a real, consented roster with photos</h3>
+          <p>Faces are initials today. With consent, test with real photos before building the Canvas import.</p>
+          <p class="why"><b>Why it matters:</b> Recognizing a face is the real job, and the "rosters are easy to get" assumption is unchecked (audit recommendation 10).</p>
+          <div class="dod"><b>Done when:</b> one instructor has practiced a consented roster with photos, and the time to get it is recorded against the A1 assumption.</div>
         </article>
 
         <article class="card">
@@ -176,6 +200,14 @@ nav.tabs button:hover { color: var(--ink) }
         </article>
 
         <article class="card">
+          <div class="chips"><span class="chip could">Could</span><span class="chip size">S</span></div>
+          <h3>Test 2- and 3-minute rounds against Fit my time</h3>
+          <p>With 1, 5 and 10 only, "I have 4 minutes" gives a 1-minute round, which may leave most of the gap unused.</p>
+          <p class="why"><b>Why it matters:</b> The four-minute walk is the core situation; if most rounds are one minute, fitting the time may feel weak (audit recommendation 5).</p>
+          <div class="dod"><b>Done when:</b> testers try both, and we keep or add 2- and 3-minute rounds based on what they finish.</div>
+        </article>
+
+        <article class="card">
           <div class="chips"><span class="chip could">Could</span><span class="chip size">L</span></div>
           <h3>Seating chart during class</h3>
           <p>Epic story: a live, name-labeled seating chart as a safety net. Random cold call covers part of this job today.</p>
@@ -198,7 +230,7 @@ nav.tabs button:hover { color: var(--ink) }
       </div>
 
       <div class="col" aria-label="Done since the audit">
-        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">15</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">19</span></div>
         <p class="col-note">Each one merged with both required checks green.</p>
 
         <article class="card">
@@ -306,6 +338,34 @@ nav.tabs button:hover { color: var(--ink) }
           <span class="meta">30 Nov · D2</span>
         </article>
 
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/21" target="_blank" rel="noopener">PR #21</a></div>
+          <h3>Coverage shows 99% for 199 of 200</h3>
+          <p>The percentage now rounds down, so 100% only appears when the class is complete. A new test checks every class size from 1 to 300.</p>
+          <span class="meta">30 Nov · audit recommendation 4</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/21" target="_blank" rel="noopener">PR #21</a></div>
+          <h3>Debug logs removed from practice</h3>
+          <p>The [pick] and [answer] console lines no longer ship to users; a test checks that answering writes nothing to the console.</p>
+          <span class="meta">30 Nov · audit recommendation 7</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/21" target="_blank" rel="noopener">PR #21</a></div>
+          <h3>D1: screenshots of the happy path</h3>
+          <p>11 phone-size screenshots, Hard Mode included, in the notes and the Google Doc, for readers who can't open the app.</p>
+          <span class="meta">30 Nov · D1</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/21" target="_blank" rel="noopener">PR #21</a></div>
+          <h3>A4: honest about what was tested</h3>
+          <p>Three professors on an earlier prototype, where Hard Mode meant typing the name; the rebuilt Hard Mode and the Class complete card are marked untested.</p>
+          <span class="meta">30 Nov · A4</span>
+        </article>
+
         <p class="earlier">Before the audit: PRs #1 to #10 (class complete, readback, fit my time, cold call, automated tests and the deliberate break).</p>
       </div>
 
@@ -328,7 +388,7 @@ nav.tabs button:hover { color: var(--ink) }
         <article class="card">
           <div class="chips"><span class="chip no">Not doing</span><span class="chip size">M</span></div>
           <h3>Crash reports and usage from every phone</h3>
-          <p>Would mean sending data to a server. The session log covers moderated sessions instead.</p>
+          <p>Would mean sending data to a server. The session log covers moderated sessions instead. The audit's second recommendation is to collect this, so the team should decide before the final.</p>
         </article>
       </div>
 
