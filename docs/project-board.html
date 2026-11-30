@@ -49,6 +49,9 @@ h1 .oo { color: var(--accent) }
 .stat b { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums }
 .stat span { font-size: 12px; color: var(--muted) }
 
+.moved { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-size: 14.5px }
+.moved p { margin: 0; flex: 1 1 300px; min-width: 0 }
+.moved a.go { font-weight: 700; white-space: nowrap }
 nav.tabs { display: flex; gap: 4px; margin: 24px 0 18px; border-bottom: 1px solid var(--line) }
 nav.tabs button { font: inherit; font-weight: 600; font-size: 15px; color: var(--muted); background: none; border: 0;
   padding: 10px 14px; margin-bottom: -1px; border-bottom: 3px solid transparent; cursor: pointer }
@@ -114,6 +117,11 @@ nav.tabs button:hover { color: var(--ink) }
       <div class="stat"><b>2</b><span>not doing</span></div>
     </div>
   </header>
+
+  <div class="moved" role="note">
+    <p><b>This page is a snapshot.</b> The live board, which the team edits, is now on GitHub Projects, next to the code and the pull requests.</p>
+    <a class="go" href="https://github.com/users/aidanporges-blip/projects/2" target="_blank" rel="noopener">Open the GitHub project &rarr;</a>
+  </div>
 
   <nav class="tabs" role="tablist" aria-label="Views">
     <button id="tab-board" role="tab" aria-selected="true" aria-controls="board" data-view="board">Board</button>
