@@ -73,7 +73,9 @@ Every OEC above is something we can see: in the exported session log (round star
 
 ### A4. Testing with users
 
-**What we did.** Short sessions with professors in the "walking to class" situation: a couple of minutes, one hand, not looking closely at the screen.
+**What we did.** Short sessions with three professors in the "walking to class" situation: a couple of minutes, one hand, not looking closely at the screen. These sessions used an earlier prototype, before the current code.
+
+**Hard Mode, then and now.** In that prototype, Hard Mode showed a face and asked the professor to type the student's full name. Testers didn't want to type on a phone while walking, so we rebuilt Hard Mode as a choice between the right pronunciation and a common mistake. **The rebuilt Hard Mode has not been tested with users yet;** it is first on the list for the next round, together with the "Class complete!" card, which came from our own phone test.
 
 **What surprised us, and what we changed:**
 
@@ -81,7 +83,7 @@ Every OEC above is something we can see: in the exported session log (round star
 |---|---|
 | The "often missed" filter reset to "All names" whenever a tester switched sections, which confused them. | The filter now stays as the user left it (saved on the device). |
 | There was no end to a session; testers kept going with no sense of done. | A 1-, 5- or 10-minute timer with a recap: score, names that went from Shaky to Sure, and who is still Shaky. |
-| Nobody wanted to type a full name on a phone while walking. | Hard Mode rebuilt: pick between the right pronunciation and a common mistake, no typing. |
+| Nobody wanted to type a full name on a phone while walking. | Hard Mode rebuilt: pick between the right pronunciation and a common mistake, no typing. Not yet retested with users. |
 | After a miss, the first thing testers wanted was to hear the name. | "Hear how to say it" after answering in Hard Mode, and a speaker button on every roster row, read the name aloud. |
 | The practice screen was a stack of boxes, pushing Next off screen mid-answer. | Trimmed so the question, answers and Next fit on one phone screen, with navigation hidden during practice. |
 | (Our own phone test) the "done" moment was easy to miss: one line that vanished on the next tap. | A full "Class complete!" card and a Complete mark on the home screen (PR #6). |
@@ -162,7 +164,7 @@ Status words in the UI map to the stored values: New = `new`, Shaky = `learning`
 
 **2. "Class complete"** (`isComplete`; the class-complete story)
 - Main case: complete when every student in the class is Sure.
-- Edge cases handled: 199 of 200 Sure is **not** complete (the percentage rounds to 100%, so the rule checks the students directly; found in review on PR #1); an empty class is never complete; a class that slips back stops showing Complete.
+- Edge cases handled: 199 of 200 Sure is **not** complete (the rule checks the students directly; found in review on PR #1), and the coverage percentage rounds down, so it shows 99% rather than 100% (fixed after the course audit pointed out that the home and Progress screens could show 100% while the class wasn't complete); an empty class is never complete; a class that slips back stops showing Complete.
 - Tested: `tests/unit/class-complete.test.js`, `tests/integration/class-complete.test.js`, `tests/system/class-complete.spec.js`.
 
 **3. Fit my time** (`fitDuration`; story 2)
@@ -224,7 +226,7 @@ We don't offer an API or package to others. Built ourselves: everything in the a
 
 ### D1. Demo and happy path
 
-Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812), then Moderator controls → Reset all progress.
+Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812), then Moderator controls → Reset all progress. If the app can't be opened, the screenshots after this table show each step.
 
 | Step | What you see (reward) | Where in the code | OEC it feeds |
 |---|---|---|---|
@@ -237,6 +239,17 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 | 7. **Random cold call** in class | The wheel lands on a student; nobody repeats until everyone's called | View: `coldCallScreen`, `wheelSvg` in `views.js`. Controller: `coldCallGenerate`, `coldCallSpin` in `app.js` | Professors who generate a cold-call list in a week |
 
 **Measuring the OECs:** the session log records each round and answer with a timestamp, and Export log (in Moderator controls) downloads it as a CSV. From it we can compute rounds completed within the chosen time (each round's end reason and seconds played against its duration), previously missed names later answered correctly (answer rows per student), time to first face, and which sections were practiced. It covers moderated sessions on one device; there is no usage data from real users at scale yet.
+
+**Screens along the happy path** (phone size, 375 × 812, fake data only, captured from the current code on 30 November; files in `docs/screenshots/`):
+
+| | | |
+|---|---|---|
+| <img src="screenshots/01-today.png" width="180" alt="Today screen with two classes and their coverage"><br>1. Today: pick a class | <img src="screenshots/02-class.png" width="180" alt="Research Seminar class screen with its roster"><br>Step 1: Research Seminar and its roster | <img src="screenshots/03-practice-setup.png" width="180" alt="Practice setup with mode and round length"><br>Step 2: practice setup |
+| <img src="screenshots/04-practice-easy.png" width="180" alt="Easy Mode question: a face and four names"><br>Step 2: the first face (Easy Mode) | <img src="screenshots/05-practice-easy-missed.png" width="180" alt="A missed answer showing the correct name"><br>Step 3: a miss, with the correct name | <img src="screenshots/06-practice-hard-answered.png" width="180" alt="Hard Mode: two pronunciations and Hear how to say it"><br>Step 3: Hard Mode, answered |
+| <img src="screenshots/07-class-complete.png" width="180" alt="Class complete card"><br>Step 4: Class complete! | <img src="screenshots/08-readback.png" width="180" alt="Session recap with score and coverage"><br>Step 5: the readback | <img src="screenshots/09-today-complete.png" width="180" alt="Today screen with Research Seminar marked Complete"><br>Step 6: Complete on Today |
+| <img src="screenshots/10-cold-call.png" width="180" alt="Cold call wheel landed on a student"><br>Step 7: cold call wheel | <img src="screenshots/11-cold-call-names.png" width="180" alt="Cold call list of three called students"><br>Step 7: the names called | |
+
+In the two cold call screenshots the floating Moderator controls button is hidden so it doesn't cover the wheel.
 
 ### D2. Data
 

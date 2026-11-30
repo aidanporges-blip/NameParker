@@ -33,7 +33,7 @@ function loadApp() {
       removeItem: (k) => store.delete(k),
     },
     storageWrites: 0,
-    console: { log() {}, warn: console.warn, error: console.error }, // hide the app's [pick]/[answer] logs
+    console: { log() {}, warn: console.warn, error: console.error }, // keep any app console output out of the test results
     setInterval,
     clearInterval,
     setTimeout,

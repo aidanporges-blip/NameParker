@@ -22,7 +22,7 @@ test("one student still Shaky (5 of 6) is not complete", () => {
   assert.equal(isComplete(makeClass(5, 6)), false);
 });
 
-test("199 of 200 is not complete, even though it rounds to 100%", () => {
+test("199 of 200 is not complete, even though it is 99.5%", () => {
   assert.equal(isComplete(makeClass(199, 200)), false);
 });
 
