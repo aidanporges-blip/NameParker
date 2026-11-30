@@ -140,7 +140,8 @@ function clearEvents() {
    driven by automated tests (so CI and the live-site check don't fill the Sheet). Sending never blocks or
    breaks the app: the event is always saved on the device first. */
 
-let LOG_SEND_URL = ""; // the Apps Script web app address; empty means never send
+// The Apps Script web app address (from Deploy → Manage deployments); set to "" to stop sending.
+let LOG_SEND_URL = "https://script.google.com/macros/s/AKfycbwlfQVF3nxs8I9GFITj8nyxF7tmByjGHDXEkn6wO7X2dUBpa1nHf6WzPdgzGdyITfqD/exec";
 const SEND_KEY = "guess-hoo-send-v1"; // { device, enabled, noticeSeen }
 const SEND_BATCH = 10; // send after this many events, and whenever the page is hidden or closed
 const SEND_FIELDS = LOG_COLUMNS.filter((c) => c !== "student_name");
@@ -178,7 +179,8 @@ function saveSendSettings() {
 
 // True if this copy of the app is set up to send (an address is set and it isn't an automated test).
 function canSend() {
-  const automated = typeof navigator !== "undefined" && navigator.webdriver === true;
+  // No navigator means Node tests; webdriver means a scripted browser (CI, the live-site check). Neither sends.
+  const automated = typeof navigator === "undefined" || navigator.webdriver === true;
   return LOG_SEND_URL !== "" && !automated;
 }
 
