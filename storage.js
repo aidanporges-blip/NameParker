@@ -1,4 +1,5 @@
-/* Guess Hoo? (Name Parker) storage: the only place the app saves and loads progress.
+/* Guess Hoo? (Name Parker) storage: the only place the app saves and loads progress, and the only place
+   that sends anything off the device (the anonymous session log, at the bottom of this file).
    For now it uses the browser's own storage (localStorage), so progress stays on
    this device and in this browser only. When we add logins and a real database,
    we replace these three functions and nothing else in the app has to change. */
@@ -89,10 +90,12 @@ function canLog() {
 
 // Adds one event, stamped with the current time. `fields` holds the event's own details.
 function logEvent(event, fields) {
+  const entry = Object.assign({ timestamp: new Date().toISOString(), event }, fields);
   const log = readLog();
-  log.events.push(Object.assign({ timestamp: new Date().toISOString(), event }, fields));
+  log.events.push(entry);
   if (log.events.length > LOG_MAX_EVENTS) log.events = log.events.slice(-LOG_MAX_EVENTS);
   writeLog(log);
+  queueForSending(entry);
 }
 
 function loadEvents() {
@@ -128,4 +131,108 @@ function clearEvents() {
   } catch (e) {
     // Nothing to clear.
   }
+}
+
+/* ---------------- Sending the log to the team (anonymous) ----------------
+   A copy of each log event is sent to the team's Google Sheet through a small Apps Script web app
+   (tools/apps-script/Code.gs). Student names are never sent: only the student ID. The tester can turn
+   sending off in Moderator controls. Nothing is sent when no address is set, or when the browser is being
+   driven by automated tests (so CI and the live-site check don't fill the Sheet). Sending never blocks or
+   breaks the app: the event is always saved on the device first. */
+
+// The Apps Script web app address (from Deploy → Manage deployments); set to "" to stop sending.
+let LOG_SEND_URL = "https://script.google.com/macros/s/AKfycbwlfQVF3nxs8I9GFITj8nyxF7tmByjGHDXEkn6wO7X2dUBpa1nHf6WzPdgzGdyITfqD/exec";
+const SEND_KEY = "guess-hoo-send-v1"; // { device, enabled, noticeSeen }
+const SEND_BATCH = 10; // send after this many events, and whenever the page is hidden or closed
+const SEND_FIELDS = LOG_COLUMNS.filter((c) => c !== "student_name");
+const SEND_SESSION = randomId(); // one per page load
+let sendSettingsCache = null;
+let sendQueue = [];
+
+function randomId() {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+}
+
+// Read once per page load and kept in memory, so redrawing the screen never writes to storage.
+function sendSettings() {
+  if (sendSettingsCache) return sendSettingsCache;
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(SEND_KEY));
+    if (saved && saved.device) sendSettingsCache = saved;
+  } catch (e) {
+    // Blocked or damaged; start fresh below.
+  }
+  if (!sendSettingsCache) {
+    sendSettingsCache = { device: randomId(), enabled: true, noticeSeen: false };
+    saveSendSettings();
+  }
+  return sendSettingsCache;
+}
+
+function saveSendSettings() {
+  try {
+    window.localStorage.setItem(SEND_KEY, JSON.stringify(sendSettingsCache));
+  } catch (e) {
+    // Storage is blocked; the setting lasts until the page closes.
+  }
+}
+
+// True if this copy of the app is set up to send (an address is set and it isn't an automated test).
+function canSend() {
+  // No navigator means Node tests; webdriver means a scripted browser (CI, the live-site check). Neither sends.
+  const automated = typeof navigator === "undefined" || navigator.webdriver === true;
+  return LOG_SEND_URL !== "" && !automated;
+}
+
+function isSending() {
+  return canSend() && sendSettings().enabled;
+}
+
+function setSending(on) {
+  sendSettings().enabled = !!on;
+  if (!on) sendQueue = [];
+  saveSendSettings();
+}
+
+function sendNoticeSeen() {
+  return sendSettings().noticeSeen;
+}
+
+function dismissSendNotice() {
+  sendSettings().noticeSeen = true;
+  saveSendSettings();
+}
+
+function queueForSending(entry) {
+  if (!isSending()) return;
+  const out = {};
+  SEND_FIELDS.forEach((c) => {
+    if (entry[c] !== undefined && entry[c] !== null) out[c] = String(entry[c]).slice(0, 200);
+  });
+  sendQueue.push(out);
+  if (sendQueue.length >= SEND_BATCH) flushSendQueue();
+}
+
+// Sends everything queued. sendBeacon keeps working while the page closes; fetch is the fallback.
+// Text/plain, so the browser sends it straight away without asking the server first.
+function flushSendQueue() {
+  if (sendQueue.length === 0 || !isSending()) return;
+  const body = JSON.stringify({ device: sendSettings().device, session: SEND_SESSION, events: sendQueue });
+  sendQueue = [];
+  try {
+    const sent = typeof navigator !== "undefined" && navigator.sendBeacon && navigator.sendBeacon(LOG_SEND_URL, body);
+    if (!sent && typeof fetch === "function") {
+      fetch(LOG_SEND_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain" }, body })
+        .catch(() => {}); // offline or blocked: the events are still saved on the device
+    }
+  } catch (e) {
+    // Never let sending break the app.
+  }
+}
+
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("pagehide", flushSendQueue);
+  window.addEventListener("visibilitychange", () => {
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") flushSendQueue();
+  });
 }

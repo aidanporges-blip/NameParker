@@ -172,6 +172,7 @@ function homeScreen() {
       </div>
       ${rotunda()}
     </section>
+    ${canSend() && !sendNoticeSeen() ? sendNotice() : ""}
     <div class="section-head"><h2 class="h2">Your classes</h2><span class="meta">${keys.length} sections</span></div>
     <div class="card list">${rows}</div>
     <button class="add-row" data-action="go" data-arg="addClass">${icon("plus", 18, 2.6)} Add a class</button>`;
@@ -421,6 +422,14 @@ function practiceScreen() {
   return html;
 }
 
+// Shown once on Today when this copy of the app sends its anonymous log to the team.
+function sendNotice() {
+  return `<div class="nudge" role="status">
+    <div class="grow"><p class="nudge-title">This test version sends anonymous usage</p><p class="nudge-sub">What you tap and how long it takes goes to the Guess hoo team, never student names. Turn it off in Moderator controls.</p></div>
+    <button class="chip-btn solid" data-action="dismissSendNotice">OK</button>
+  </div>`;
+}
+
 function hardModeNudge(title) {
   return `<div class="nudge">
     <div class="grow"><p class="nudge-title">${title}</p><p class="nudge-sub">Ready to try Hard Mode?</p></div>
@@ -605,6 +614,10 @@ function moderatorPanel() {
                <button class="mod-reset" data-action="clearLog" data-arg="anyway">Clear without exporting</button>
                <button class="mod-reset" data-action="cancelClear">Cancel</button>`
             : '<button class="mod-reset" data-action="clearLog">Clear log</button>'}
+          ${canSend()
+            ? `<button class="mod-reset" data-action="toggleSending" aria-pressed="${isSending()}">Send anonymous usage: ${isSending() ? "On" : "Off"}</button>
+               <p class="mod-note">${isSending() ? "Events go to the team's Sheet, without student names." : "Nothing leaves this phone."}</p>`
+            : ""}
           ${state.modMessage ? `<p class="mod-note">${esc(state.modMessage)}</p>` : ""}
         </div>`
       : ""}

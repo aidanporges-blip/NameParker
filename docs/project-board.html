@@ -108,10 +108,10 @@ nav.tabs button:hover { color: var(--ink) }
       <p class="updated">Updated 30 November 2026 · from the auditor review on 29 November to now</p>
     </div>
     <div class="stats" aria-label="Summary">
-      <div class="stat"><b>19</b><span>done since audit</span></div>
+      <div class="stat"><b>20</b><span>done since audit</span></div>
       <div class="stat"><b>0</b><span>in progress</span></div>
       <div class="stat"><b>12</b><span>in final backlog</span></div>
-      <div class="stat"><b>3</b><span>not doing</span></div>
+      <div class="stat"><b>2</b><span>not doing</span></div>
     </div>
   </header>
 
@@ -138,7 +138,7 @@ nav.tabs button:hover { color: var(--ink) }
         <article class="card">
           <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
           <h3>OEC report from an exported session log</h3>
-          <p>A small script that reads the Export log CSV and prints the OECs: rounds finished within their time, missed names later answered correctly, time to first face.</p>
+          <p>A small script that reads the Export log CSV, or a CSV downloaded from the team's session log Sheet, and prints the OECs: rounds finished within their time, missed names later answered correctly, time to first face.</p>
           <p class="why"><b>Why it matters:</b> The auditor's biggest gap was OECs that were defined but never measured; this turns the log into the numbers that show whether the app works.</p>
           <div class="dod"><b>Done when:</b> the script has a unit test, runs in CI, and its output table is in design notes D1.</div>
         </article>
@@ -230,7 +230,7 @@ nav.tabs button:hover { color: var(--ink) }
       </div>
 
       <div class="col" aria-label="Done since the audit">
-        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">19</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">20</span></div>
         <p class="col-note">Each one merged with both required checks green.</p>
 
         <article class="card">
@@ -366,12 +366,19 @@ nav.tabs button:hover { color: var(--ink) }
           <span class="meta">30 Nov · A4</span>
         </article>
 
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/22" target="_blank" rel="noopener">PR #22</a></div>
+          <h3>Anonymous usage and errors sent to a team Google Sheet</h3>
+          <p>storage.js sends the session log, without student names, through an Apps Script limited to one Sheet. Testers see a notice and can turn it off; automated tests never send. Deployed and checked end to end on 30 Nov.</p>
+          <span class="meta">30 Nov · audit recommendation 2, D2, D3</span>
+        </article>
+
         <p class="earlier">Before the audit: PRs #1 to #10 (class complete, readback, fit my time, cold call, automated tests and the deliberate break).</p>
       </div>
 
       <div class="col" aria-label="Not doing for the final">
-        <div class="col-head"><h2><span class="dot" style="background:var(--stop)"></span>Not doing for the final</h2><span class="count">3</span></div>
-        <p class="col-note">Out of scope for a prototype with fake data and no server.</p>
+        <div class="col-head"><h2><span class="dot" style="background:var(--stop)"></span>Not doing for the final</h2><span class="count">2</span></div>
+        <p class="col-note">Out of scope for a prototype with fake data and no accounts.</p>
 
         <article class="card">
           <div class="chips"><span class="chip no">Not doing</span><span class="chip size">L</span></div>
@@ -385,11 +392,6 @@ nav.tabs button:hover { color: var(--ink) }
           <p>Epic story. Sharing one class between two people needs accounts and a shared database.</p>
         </article>
 
-        <article class="card">
-          <div class="chips"><span class="chip no">Not doing</span><span class="chip size">M</span></div>
-          <h3>Crash reports and usage from every phone</h3>
-          <p>Would mean sending data to a server. The session log covers moderated sessions instead. The audit's second recommendation is to collect this, so the team should decide before the final.</p>
-        </article>
       </div>
 
     </div>
