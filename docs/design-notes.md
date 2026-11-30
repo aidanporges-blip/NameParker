@@ -148,7 +148,7 @@ Anki replaced Google Calendar as the third comparable: Calendar shared only one 
 | **Practice round** | the current question and answer options, score, timer, the re-ask list, questions asked, whether it just completed the class | **is about** one Section | No (memory only) |
 | **Cold call list** | per Section: students already called with no replacement | **belongs to** one Section | No (memory only) |
 | **Settings** | active class, week, mode, timer length, names filter | | Yes |
-| **Log event** (session log) | `timestamp`, `event` (round_start, first_face, answer, round_end, error), `round`, `section`, and per event: `student_id`, `student_name`, `result`, `ms`, `reason`, `score`, `message`, `where` | **is about** one Section and, for answers, one Student; many events **make up** one Practice round | Yes (separately, under `guess-hoo-log-v1`) |
+| **Log event** (session log) | `timestamp`, `event` (round_start, first_face, answer, class_complete, round_end, cold_call, error), `round`, `section`, and per event: `student_id`, `student_name`, `result`, `ms`, `reason`, `score`, `message`, `where` | **is about** one Section and, for answers, one Student; many events **make up** one Practice round | Yes (separately, under `guess-hoo-log-v1`) |
 
 Status words in the UI map to the stored values: New = `new`, Shaky = `learning`, Sure = `confident`.
 
@@ -240,7 +240,23 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 | 6. Back on **Today** | The class marked Complete with a green check | View: `homeScreen` in `views.js`. Saved by `saveProgress` in `storage.js` | (same as step 4) |
 | 7. **Random cold call** in class | The wheel lands on a student; nobody repeats until everyone's called | View: `coldCallScreen`, `wheelSvg` in `views.js`. Controller: `coldCallGenerate`, `coldCallSpin` in `app.js` | Professors who generate a cold-call list in a week |
 
-**Measuring the OECs:** the session log records each round and answer with a timestamp, and Export log (in Moderator controls) downloads it as a CSV. From it we can compute rounds completed within the chosen time (each round's end reason and seconds played against its duration), previously missed names later answered correctly (answer rows per student), time to first face, and which sections were practiced. It covers moderated sessions on one device; there is no usage data from real users at scale yet.
+**Measuring the OECs:** the session log records each round and answer with a timestamp, and Export log (in Moderator controls) downloads it as a CSV. From it we can compute rounds completed within the chosen time (each round's end reason and seconds played against its duration), previously missed names later answered correctly (answer rows per student), time to first face, and which sections were practiced. With the team's session log Sheet (C3) it also covers testers' own phones; there is no usage data from real users at scale yet.
+
+**OEC report:** `npm run oec -- <file.csv>` (`tools/oec-report.js`, plain Node, tested in CI) turns an exported log, or a CSV downloaded from the session log Sheet, into the OEC numbers. The log also records `class_complete` and `cold_call` events for the last two rows. The example below is the report on the made-up test fixture (`tests/fixtures/session-log-example.csv`), **not real users**: on 30 November the Sheet had no real sessions yet. Real numbers go here after the second round of sessions.
+
+```
+2 devices, 4 rounds started (by section: D: 2, E: 2); 2 ended early, 1 with no end recorded; 1 error
+
+Timed rounds that ran to the end of their time     1 of 3  33%
+Previously missed names later answered correctly   2 of 3  67%
+Faces answered within 10 seconds                   7 of 8  88%
+First face within 10 seconds of tapping the class  3 of 4  75%
+Time to first face (median)                        1.6 s
+Class complete, then practice ended within 30 s    1 of 1  100%
+Devices that generated a cold-call list            1 of 2  50%
+```
+
+Two OECs need a moderator watching, because the log can't show them: whether the professor started the section they meant to, and whether they can name the still-shaky students after the readback.
 
 **Screens along the happy path** (phone size, 375 × 812, fake data only, captured from the current code on 30 November; files in `docs/screenshots/`):
 

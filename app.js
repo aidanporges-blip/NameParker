@@ -491,6 +491,8 @@ function answer(index) {
     new_status: s.status,
     ms: Date.now() - p.shownAt,
   });
+  // For the OEC "ended practice within 30 seconds of Class complete" (tools/oec-report.js).
+  if (p.justCompleted) logEvent("class_complete", { round: p.round, section: state.activeKey });
   saveProgress(state);
   render();
 }
@@ -607,6 +609,8 @@ const ACTIONS = {
       state.coldCalled[key] = [...(state.coldCalled[key] || []), ...cc.list.map((s) => s.id)];
       cc.count = Math.max(1, Math.min(cc.count, coldCallMax(key))); // fewer left now
     }
+    // For the OEC "professors who generate a cold-call list" (tools/oec-report.js). Only the count, no names.
+    logEvent("cold_call", { section: key, mode: cc.replace ? "replacement" : "no replacement", names: cc.list.length });
     // The picks are decided above; the wheel only shows them. Skip the spin if motion is turned down.
     const animate = typeof window.matchMedia === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     cc.revealed = animate ? 0 : cc.list.length;
