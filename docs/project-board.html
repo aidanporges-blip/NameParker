@@ -68,6 +68,8 @@ nav.tabs button:hover { color: var(--ink) }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 7px; min-width: 0 }
 .card h3 { font-size: 14.5px; font-weight: 650; line-height: 1.35; margin: 0 }
 .card p { font-size: 13px; color: var(--muted); margin: 0 }
+.card .why { color: var(--ink) }
+.card .why b { font-weight: 700; color: var(--accent-ink) }
 .card .dod { font-size: 12.5px; color: var(--ink); background: var(--navy-soft); border-radius: 8px; padding: 6px 8px }
 .card .dod b { font-weight: 700 }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
@@ -129,6 +131,7 @@ nav.tabs button:hover { color: var(--ink) }
           <div class="chips"><span class="chip must">Must</span><span class="chip size">S</span></div>
           <h3>Make the required checks apply to admins too</h3>
           <p>Today an admin can merge a pull request with failing checks. D3 says both checks are required; this makes it true for everyone.</p>
+          <p class="why"><b>Why it matters:</b> The required checks are our main safety net; if anyone can skip them, one rushed merge can ship a broken app to every tester.</p>
           <div class="dod"><b>Done when:</b> branch protection has "Do not allow bypassing" on, and a red PR can't be merged by anyone.</div>
         </article>
 
@@ -136,6 +139,7 @@ nav.tabs button:hover { color: var(--ink) }
           <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
           <h3>OEC report from an exported session log</h3>
           <p>A small script that reads the Export log CSV and prints the OECs: rounds finished within their time, missed names later answered correctly, time to first face.</p>
+          <p class="why"><b>Why it matters:</b> The auditor's biggest gap was OECs that were defined but never measured; this turns the log into the numbers that show whether the app works.</p>
           <div class="dod"><b>Done when:</b> the script has a unit test, runs in CI, and its output table is in design notes D1.</div>
         </article>
 
@@ -143,6 +147,7 @@ nav.tabs button:hover { color: var(--ink) }
           <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
           <h3>Second round of usability sessions</h3>
           <p>The "next round" from A4: retest the changes with more professors, with Export log on, and run each CSV through the OEC report.</p>
+          <p class="why"><b>Why it matters:</b> One round of sessions drove most of our changes, and we haven't yet checked whether those changes actually helped professors.</p>
           <div class="dod"><b>Done when:</b> at least 3 sessions are run, and the findings and OEC numbers are in A4 and D1.</div>
         </article>
 
@@ -150,6 +155,7 @@ nav.tabs button:hover { color: var(--ink) }
           <div class="chips"><span class="chip should">Should</span><span class="chip size">M</span></div>
           <h3>Wizard-of-Oz coach test (hypothesis 2)</h3>
           <p>A teammate sends a section-specific practice prompt before class; a control group gets a plain reminder.</p>
+          <p class="why"><b>Why it matters:</b> The coach is our biggest planned feature; testing it by hand first tells us whether it's worth building before we spend weeks on it.</p>
           <div class="dod"><b>Done when:</b> both groups have run for a week and the lift against the 15% line is written up in A1.</div>
         </article>
 
@@ -157,6 +163,7 @@ nav.tabs button:hover { color: var(--ink) }
           <div class="chips"><span class="chip should">Should</span><span class="chip size">S</span></div>
           <h3>Seeded random source for repeatable tests</h3>
           <p>The last weak spot in the Engineering notes: student picks use Math.random(), so two runs differ.</p>
+          <p class="why"><b>Why it matters:</b> When a randomized test fails, a seed lets us replay the exact run and find the bug instead of guessing.</p>
           <div class="dod"><b>Done when:</b> tests can pass a seed and get the same picks every run, and the Determinism row is updated.</div>
         </article>
 
@@ -164,6 +171,7 @@ nav.tabs button:hover { color: var(--ink) }
           <div class="chips"><span class="chip should">Should</span><span class="chip size">S</span></div>
           <h3>Fix "How to check it" in old PR write-ups</h3>
           <p>Write-ups 01, 02, 04, 05 and 08 tell readers to switch to branches that were deleted after merging.</p>
+          <p class="why"><b>Why it matters:</b> Reviewers and graders follow these steps; broken instructions make finished work look unfinished.</p>
           <div class="dod"><b>Done when:</b> each says the change is on main and links the live app instead.</div>
         </article>
 
@@ -171,6 +179,7 @@ nav.tabs button:hover { color: var(--ink) }
           <div class="chips"><span class="chip could">Could</span><span class="chip size">L</span></div>
           <h3>Seating chart during class</h3>
           <p>Epic story: a live, name-labeled seating chart as a safety net. Random cold call covers part of this job today.</p>
+          <p class="why"><b>Why it matters:</b> It's the only instructor epic story with no version yet, and it covers the moment that matters most: blanking on a name in front of the class.</p>
           <div class="dod"><b>Done when:</b> a story with GWT scenarios is in stories.md and a first version is merged with tests.</div>
         </article>
 
@@ -178,6 +187,7 @@ nav.tabs button:hover { color: var(--ink) }
           <div class="chips"><span class="chip could">Could</span><span class="chip size">M</span></div>
           <h3>Set the term week from today's date</h3>
           <p>Pace uses a week set by hand in Moderator controls. A start date for the term would let the app work it out.</p>
+          <p class="why"><b>Why it matters:</b> "Behind pace" is only right if someone moves the slider every week, and a wrong warning teaches instructors to ignore it.</p>
           <div class="dod"><b>Done when:</b> "Behind pace" follows the calendar, with a test for the first and last week.</div>
         </article>
       </div>
