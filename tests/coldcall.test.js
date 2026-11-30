@@ -27,7 +27,7 @@ function loadApp() {
     localStorage: {
       getItem: (k) => (store.has(k) ? store.get(k) : null),
       setItem: (k, v) => {
-        sandbox.storageWrites++;
+        if (k === "guess-hoo-progress-v1") sandbox.storageWrites++; // saved progress only; the session log is separate
         store.set(k, String(v));
       },
       removeItem: (k) => store.delete(k),
@@ -197,13 +197,17 @@ function generate(replace, count, fresh = true) {
     })`);
   const before = snapshot();
   const writesBefore = run(`storageWrites`);
+  const callsLoggedBefore = run(`loadEvents().filter((e) => e.event === "cold_call").length`);
   for (let t = 0; t < 500; t++) {
     generate(t % 2 === 0, 1 + (t % 12));
   }
   const after = snapshot();
   const writes = run(`storageWrites`) - writesBefore;
+  const callsLogged = run(`loadEvents().filter((e) => e.event === "cold_call").length`) - callsLoggedBefore;
+  const noNames = run(`loadEvents().filter((e) => e.event === "cold_call").every((e) => typeof e.names === "number" && !e.student_name)`);
   report(`Scenario 7 (statuses, misses, coverage and needs-practice unchanged after 500 lists)`, before === after);
-  report(`Scenario 7 (nothing saved while generating)`, writes === 0, `${writes} storage writes`);
+  report(`Scenario 7 (saved progress never written while generating)`, writes === 0, `${writes} progress writes`);
+  report(`Session log: one cold_call event per list, with a count and no names`, callsLogged === 500 && noNames, `${callsLogged} events`);
 }
 
 const allPassed = results.every(Boolean);

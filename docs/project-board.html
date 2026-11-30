@@ -108,9 +108,9 @@ nav.tabs button:hover { color: var(--ink) }
       <p class="updated">Updated 30 November 2026 · from the auditor review on 29 November to now</p>
     </div>
     <div class="stats" aria-label="Summary">
-      <div class="stat"><b>20</b><span>done since audit</span></div>
+      <div class="stat"><b>21</b><span>done since audit</span></div>
       <div class="stat"><b>0</b><span>in progress</span></div>
-      <div class="stat"><b>12</b><span>in final backlog</span></div>
+      <div class="stat"><b>11</b><span>in final backlog</span></div>
       <div class="stat"><b>2</b><span>not doing</span></div>
     </div>
   </header>
@@ -124,7 +124,7 @@ nav.tabs button:hover { color: var(--ink) }
     <div class="board">
 
       <div class="col" aria-label="Final backlog">
-        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">12</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">11</span></div>
         <p class="col-note">Proposed for the Final Submission, in priority order. Owners to be picked at the team meeting.</p>
 
         <article class="card">
@@ -133,14 +133,6 @@ nav.tabs button:hover { color: var(--ink) }
           <p>A4 now says three professors used an earlier prototype and that the rebuilt Hard Mode is untested. It still doesn't say when the sessions were or what each professor did.</p>
           <p class="why"><b>Why it matters:</b> The audit marked A4 "needs some work" for exactly this: the table of surprises is stronger than the description of the sessions behind it.</p>
           <div class="dod"><b>Done when:</b> A4 gives the dates and one line per professor on what they did, in the notes and the Google Doc.</div>
-        </article>
-
-        <article class="card">
-          <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
-          <h3>OEC report from an exported session log</h3>
-          <p>A small script that reads the Export log CSV, or a CSV downloaded from the team's session log Sheet, and prints the OECs: rounds finished within their time, missed names later answered correctly, time to first face.</p>
-          <p class="why"><b>Why it matters:</b> The auditor's biggest gap was OECs that were defined but never measured; this turns the log into the numbers that show whether the app works.</p>
-          <div class="dod"><b>Done when:</b> the script has a unit test, runs in CI, and its output table is in design notes D1.</div>
         </article>
 
         <article class="card">
@@ -230,7 +222,7 @@ nav.tabs button:hover { color: var(--ink) }
       </div>
 
       <div class="col" aria-label="Done since the audit">
-        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">20</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">21</span></div>
         <p class="col-note">Each one merged with both required checks green.</p>
 
         <article class="card">
@@ -371,6 +363,13 @@ nav.tabs button:hover { color: var(--ink) }
           <h3>Anonymous usage and errors sent to a team Google Sheet</h3>
           <p>storage.js sends the session log, without student names, through an Apps Script limited to one Sheet. Testers see a notice and can turn it off; automated tests never send. Deployed and checked end to end on 30 Nov.</p>
           <span class="meta">30 Nov · audit recommendation 2, D2, D3</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><span class="chip must">Was Must</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/23" target="_blank" rel="noopener">PR #23</a></div>
+          <h3>OEC report from the session log</h3>
+          <p>npm run oec turns an exported log or the Sheet's CSV into the OEC numbers. Unit and integration tests run in CI; D1 shows an example on made-up data until real sessions come in.</p>
+          <span class="meta">30 Nov · D1, A3</span>
         </article>
 
         <p class="earlier">Before the audit: PRs #1 to #10 (class complete, readback, fit my time, cold call, automated tests and the deliberate break).</p>
