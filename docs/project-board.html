@@ -108,9 +108,9 @@ nav.tabs button:hover { color: var(--ink) }
       <p class="updated">Updated 30 November 2026 · from the auditor review on 29 November to now</p>
     </div>
     <div class="stats" aria-label="Summary">
-      <div class="stat"><b>7</b><span>done since audit</span></div>
+      <div class="stat"><b>9</b><span>done since audit</span></div>
       <div class="stat"><b>0</b><span>in progress</span></div>
-      <div class="stat"><b>8</b><span>in final backlog</span></div>
+      <div class="stat"><b>7</b><span>in final backlog</span></div>
       <div class="stat"><b>3</b><span>not doing</span></div>
     </div>
   </header>
@@ -124,16 +124,8 @@ nav.tabs button:hover { color: var(--ink) }
     <div class="board">
 
       <div class="col" aria-label="Final backlog">
-        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">8</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">7</span></div>
         <p class="col-note">Proposed for the Final Submission, in priority order. Owners to be picked at the team meeting.</p>
-
-        <article class="card">
-          <div class="chips"><span class="chip must">Must</span><span class="chip size">S</span></div>
-          <h3>Make the required checks apply to admins too</h3>
-          <p>Today an admin can merge a pull request with failing checks. D3 says both checks are required; this makes it true for everyone.</p>
-          <p class="why"><b>Why it matters:</b> The required checks are our main safety net; if anyone can skip them, one rushed merge can ship a broken app to every tester.</p>
-          <div class="dod"><b>Done when:</b> branch protection has "Do not allow bypassing" on, and a red PR can't be merged by anyone.</div>
-        </article>
 
         <article class="card">
           <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
@@ -198,7 +190,7 @@ nav.tabs button:hover { color: var(--ink) }
       </div>
 
       <div class="col" aria-label="Done since the audit">
-        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">7</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">9</span></div>
         <p class="col-note">Each one merged with both required checks green.</p>
 
         <article class="card">
@@ -248,6 +240,20 @@ nav.tabs button:hover { color: var(--ink) }
           <h3>Old branches cleaned up</h3>
           <p>10 merged branches deleted. The deliberate-break branch for PR #9 is kept.</p>
           <span class="meta">29 Nov · housekeeping</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><span class="chip must">Was Must</span></div>
+          <h3>Required checks apply to admins too</h3>
+          <p>Branch protection now has "Do not allow bypassing" on, so nobody can merge a red pull request.</p>
+          <span class="meta">30 Nov · D3</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/19" target="_blank" rel="noopener">PR #19</a></div>
+          <h3>Audit gaps closed in the stories and notes</h3>
+          <p>A "goes wrong" scenario for every key story, observable OECs, a decision for each hypothesis if it misses, testable assumptions, and fixes to B2, B3, C3, D1 and D2.</p>
+          <span class="meta">30 Nov · A1, A3, B to D</span>
         </article>
 
         <p class="earlier">Before the audit: PRs #1 to #10 (class complete, readback, fit my time, cold call, automated tests and the deliberate break).</p>
@@ -306,7 +312,7 @@ nav.tabs button:hover { color: var(--ink) }
         <ul>
           <li>Ashby's answer log (PR #3) sat open for three weeks and drifted from main, so it needed a catch-up PR.</li>
           <li>Keeping a markdown file and a Google Doc in step doubles every docs change.</li>
-          <li>Admins can still merge past failing checks.</li>
+          <li>Until 30 November, admins could merge past failing checks.</li>
           <li>Deleting merged branches broke the "How to check it" steps in five old write-ups.</li>
           <li>We haven't run a second round of sessions with professors, so the OECs are measurable but not yet measured.</li>
         </ul>
