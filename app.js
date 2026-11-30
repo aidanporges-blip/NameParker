@@ -113,7 +113,8 @@ function mistakePhonetic(student) {
 function coverageOf(section) {
   if (!section || section.roster.length === 0) return 0;
   const confident = section.roster.filter((s) => !needsPractice(s)).length;
-  return Math.round((confident / section.roster.length) * 100);
+  // Round down, so the number never says 100% while someone is still Shaky (199 of 200 shows 99%).
+  return Math.floor((confident / section.roster.length) * 100);
 }
 
 function sectionDescription(label) {
@@ -276,8 +277,8 @@ function wasMissed(student) {
   return student.missedCount > 0;
 }
 
-// Every student is Sure. Checks the students directly, because coverageOf() rounds
-// (199 of 200 would show as 100%).
+// Every student is Sure. Checks the students directly rather than trusting a percentage
+// (199 of 200 is 99.5%, which some rounding would show as 100%).
 function isComplete(section) {
   return !!section && section.roster.length > 0 && section.roster.every((s) => !needsPractice(s));
 }
@@ -322,7 +323,6 @@ function chooseStudent() {
   const student = from[Math.floor(Math.random() * from.length)];
   p.reask = p.reask.filter((r) => r.id !== student.id);
   p.asked = n;
-  console.log("[pick]", student.fullName, "from", from.length, from.length === 1 ? "candidate" : "candidates");
   return student;
 }
 
@@ -491,7 +491,6 @@ function answer(index) {
     new_status: s.status,
     ms: Date.now() - p.shownAt,
   });
-  console.log("[answer]", s.fullName, correct ? "RIGHT" : "MISS", "status:", s.status, "misses:", s.missedCount);
   saveProgress(state);
   render();
 }
