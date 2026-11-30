@@ -108,9 +108,9 @@ nav.tabs button:hover { color: var(--ink) }
       <p class="updated">Updated 30 November 2026 · from the auditor review on 29 November to now</p>
     </div>
     <div class="stats" aria-label="Summary">
-      <div class="stat"><b>9</b><span>done since audit</span></div>
+      <div class="stat"><b>15</b><span>done since audit</span></div>
       <div class="stat"><b>0</b><span>in progress</span></div>
-      <div class="stat"><b>7</b><span>in final backlog</span></div>
+      <div class="stat"><b>8</b><span>in final backlog</span></div>
       <div class="stat"><b>3</b><span>not doing</span></div>
     </div>
   </header>
@@ -124,8 +124,16 @@ nav.tabs button:hover { color: var(--ink) }
     <div class="board">
 
       <div class="col" aria-label="Final backlog">
-        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">7</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">8</span></div>
         <p class="col-note">Proposed for the Final Submission, in priority order. Owners to be picked at the team meeting.</p>
+
+        <article class="card">
+          <div class="chips"><span class="chip must">Must</span><span class="chip size">S</span></div>
+          <h3>Add who we tested and when to A4</h3>
+          <p>A4 describes the usability sessions and what changed, but not how many professors took part or when.</p>
+          <p class="why"><b>Why it matters:</b> Without numbers, a reader can't tell one hallway test from a real round of sessions, and it's the last gap left from the audit check.</p>
+          <div class="dod"><b>Done when:</b> A4 gives the number of testers, who they were, and the dates, in the notes and the Google Doc.</div>
+        </article>
 
         <article class="card">
           <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
@@ -190,7 +198,7 @@ nav.tabs button:hover { color: var(--ink) }
       </div>
 
       <div class="col" aria-label="Done since the audit">
-        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">9</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">15</span></div>
         <p class="col-note">Each one merged with both required checks green.</p>
 
         <article class="card">
@@ -251,9 +259,51 @@ nav.tabs button:hover { color: var(--ink) }
 
         <article class="card">
           <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/19" target="_blank" rel="noopener">PR #19</a></div>
-          <h3>Audit gaps closed in the stories and notes</h3>
-          <p>A "goes wrong" scenario for every key story, observable OECs, a decision for each hypothesis if it misses, testable assumptions, and fixes to B2, B3, C3, D1 and D2.</p>
-          <span class="meta">30 Nov · A1, A3, B to D</span>
+          <h3>A1: a decision if each hypothesis misses</h3>
+          <p>Each line in the sand now says what we do if it misses. The assumptions are a table with how we check each one, and the jargon is defined.</p>
+          <span class="meta">30 Nov · A1</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/19" target="_blank" rel="noopener">PR #19</a></div>
+          <h3>A3: a "goes wrong" scenario for every key story</h3>
+          <p>New scenarios for the epic and stories 2 to 5, a new "Know when I'm done" story, the epic and coach reworded as needs, and unbuilt scenarios labeled.</p>
+          <span class="meta">30 Nov · A3, stories.md</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/19" target="_blank" rel="noopener">PR #19</a></div>
+          <h3>A3: an observable OEC for every key story</h3>
+          <p>OECs added for "identify the section" and "answer from a face"; the readback and class-complete OECs rewritten so the log or a moderator can see them.</p>
+          <span class="meta">30 Nov · A3, D1</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/19" target="_blank" rel="noopener">PR #19</a></div>
+          <h3>B2: Anki replaces Google Calendar as a comparable</h3>
+          <p>Calendar shared only one affordance with the app; Anki is compared affordance by affordance.</p>
+          <span class="meta">30 Nov · B2</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/19" target="_blank" rel="noopener">PR #19</a></div>
+          <h3>B3 and C3: session log and error reporting added</h3>
+          <p>A Log event entity row in the model, and error reporting listed as an integration through browser events.</p>
+          <span class="meta">30 Nov · B3, C3</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/19" target="_blank" rel="noopener">PR #19</a></div>
+          <h3>D1: each demo step names its files</h3>
+          <p>Since the views.js split, every function in the happy path is listed with the file it lives in.</p>
+          <span class="meta">30 Nov · D1</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/19" target="_blank" rel="noopener">PR #19</a></div>
+          <h3>D2: email and university sign-in considered</h3>
+          <p>Both added as richer data sources, with who would hold the data and why we don't use them yet.</p>
+          <span class="meta">30 Nov · D2</span>
         </article>
 
         <p class="earlier">Before the audit: PRs #1 to #10 (class complete, readback, fit my time, cold call, automated tests and the deliberate break).</p>
