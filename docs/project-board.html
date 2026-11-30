@@ -1,0 +1,333 @@
+<title>Guess hoo? Project Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout: a header strip, two views (Board, Retro) chosen by tabs; the board is four kanban columns
+   that stack to one column on a phone. Colors are the Guess hoo? app's own navy and orange. */
+:root {
+  --bg: #E6E9EF; --surface: #FFFFFF; --sunk: #F5F7FA; --line: #DDE2EB;
+  --ink: #14213D; --muted: #5B6478; --faint: #8C95A8;
+  --accent: #E57200; --accent-ink: #B85A00; --accent-soft: #FDEEDC;
+  --good: #1E8E3E; --good-soft: #E5F4E9; --warn: #9A6700; --warn-soft: #FFF4D6;
+  --stop: #8E1B24; --stop-soft: #FCE9EA; --navy-soft: #EAEEF5;
+  --shadow: 0 1px 2px rgba(20,33,61,.05), 0 4px 14px rgba(20,33,61,.06);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1424; --surface: #18213A; --sunk: #121A2E; --line: #2A3552;
+  --ink: #E8ECF5; --muted: #A3ADC2; --faint: #7A859C;
+  --accent: #F08A2A; --accent-ink: #F6A55A; --accent-soft: #3A2814;
+  --good: #5CC27A; --good-soft: #153223; --warn: #E3B341; --warn-soft: #33290F;
+  --stop: #F0838B; --stop-soft: #3A1A20; --navy-soft: #222C47;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0E1424; --surface: #18213A; --sunk: #121A2E; --line: #2A3552;
+  --ink: #E8ECF5; --muted: #A3ADC2; --faint: #7A859C;
+  --accent: #F08A2A; --accent-ink: #F6A55A; --accent-soft: #3A2814;
+  --good: #5CC27A; --good-soft: #153223; --warn: #E3B341; --warn-soft: #33290F;
+  --stop: #F0838B; --stop-soft: #3A1A20; --navy-soft: #222C47;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.5;
+  -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--accent-ink); text-underline-offset: 2px }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px }
+
+header { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 0; text-wrap: balance }
+h1 .oo { color: var(--accent) }
+.updated { color: var(--muted); font-size: 14px; margin: 8px 0 0 }
+.stats { display: flex; flex-wrap: wrap; gap: 8px }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; min-width: 96px }
+.stat b { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums }
+.stat span { font-size: 12px; color: var(--muted) }
+
+nav.tabs { display: flex; gap: 4px; margin: 24px 0 18px; border-bottom: 1px solid var(--line) }
+nav.tabs button { font: inherit; font-weight: 600; font-size: 15px; color: var(--muted); background: none; border: 0;
+  padding: 10px 14px; margin-bottom: -1px; border-bottom: 3px solid transparent; cursor: pointer }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent) }
+nav.tabs button:hover { color: var(--ink) }
+
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start }
+@media (max-width: 1100px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 640px) { .board { grid-template-columns: minmax(0, 1fr) } }
+.col { background: var(--sunk); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 4px }
+.col-head h2 { font-size: 15px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px }
+.col-head .count { font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px }
+.col-note { font-size: 13px; color: var(--muted); margin: -4px 4px 2px }
+.dot { width: 9px; height: 9px; border-radius: 50% }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 7px; min-width: 0 }
+.card h3 { font-size: 14.5px; font-weight: 650; line-height: 1.35; margin: 0 }
+.card p { font-size: 13px; color: var(--muted); margin: 0 }
+.card .dod { font-size: 12.5px; color: var(--ink); background: var(--navy-soft); border-radius: 8px; padding: 6px 8px }
+.card .dod b { font-weight: 700 }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.chip { font-size: 11.5px; font-weight: 700; letter-spacing: .02em; border-radius: 999px; padding: 2px 8px; white-space: nowrap }
+.chip.must { background: var(--accent-soft); color: var(--accent-ink) }
+.chip.should { background: var(--warn-soft); color: var(--warn) }
+.chip.could { background: var(--navy-soft); color: var(--muted) }
+.chip.size { font-family: var(--mono); font-weight: 500; background: var(--sunk); color: var(--muted); border: 1px solid var(--line) }
+.chip.done { background: var(--good-soft); color: var(--good) }
+.chip.no { background: var(--stop-soft); color: var(--stop) }
+.chip.ref { font-family: var(--mono); font-weight: 500; background: none; color: var(--accent-ink); padding: 0 }
+.meta { font-family: var(--mono); font-size: 11.5px; color: var(--faint) }
+.empty { border: 1.5px dashed var(--line); border-radius: 12px; padding: 18px 12px; text-align: center; color: var(--muted); font-size: 13px }
+.earlier { font-size: 12.5px; color: var(--muted); padding: 2px 4px }
+
+.retro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+@media (max-width: 800px) { .retro { grid-template-columns: minmax(0, 1fr) } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; min-width: 0 }
+.panel h2 { font-size: 17px; font-weight: 700; margin: 0 0 8px; text-wrap: balance }
+.panel p, .panel li { font-size: 14.5px; max-width: 65ch }
+.panel p { margin: 0 0 10px }
+.panel ul { margin: 0; padding-left: 18px; display: grid; gap: 6px }
+.panel.wide { grid-column: 1 / -1 }
+.draft { font-size: 13px; color: var(--muted); margin: 0 0 14px }
+.dodlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; padding: 0; list-style: none; margin: 0 }
+.dodlist li { background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; max-width: none }
+.dodlist li b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px }
+@media (prefers-reduced-motion: no-preference) { nav.tabs button { transition: color .15s, border-color .15s } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Team NameParker · Final Submission plan</p>
+      <h1>Guess h<span class="oo">oo</span>? Project Board</h1>
+      <p class="updated">Updated 30 November 2026 · from the auditor review on 29 November to now</p>
+    </div>
+    <div class="stats" aria-label="Summary">
+      <div class="stat"><b>7</b><span>done since audit</span></div>
+      <div class="stat"><b>0</b><span>in progress</span></div>
+      <div class="stat"><b>8</b><span>in final backlog</span></div>
+      <div class="stat"><b>3</b><span>not doing</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button id="tab-board" role="tab" aria-selected="true" aria-controls="board" data-view="board">Board</button>
+    <button id="tab-retro" role="tab" aria-selected="false" aria-controls="retro" data-view="retro">Retro</button>
+  </nav>
+
+  <section id="board" role="tabpanel" aria-labelledby="tab-board">
+    <div class="board">
+
+      <div class="col" aria-label="Final backlog">
+        <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">8</span></div>
+        <p class="col-note">Proposed for the Final Submission, in priority order. Owners to be picked at the team meeting.</p>
+
+        <article class="card">
+          <div class="chips"><span class="chip must">Must</span><span class="chip size">S</span></div>
+          <h3>Make the required checks apply to admins too</h3>
+          <p>Today an admin can merge a pull request with failing checks. D3 says both checks are required; this makes it true for everyone.</p>
+          <div class="dod"><b>Done when:</b> branch protection has "Do not allow bypassing" on, and a red PR can't be merged by anyone.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
+          <h3>OEC report from an exported session log</h3>
+          <p>A small script that reads the Export log CSV and prints the OECs: rounds finished within their time, missed names later answered correctly, time to first face.</p>
+          <div class="dod"><b>Done when:</b> the script has a unit test, runs in CI, and its output table is in design notes D1.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
+          <h3>Second round of usability sessions</h3>
+          <p>The "next round" from A4: retest the changes with more professors, with Export log on, and run each CSV through the OEC report.</p>
+          <div class="dod"><b>Done when:</b> at least 3 sessions are run, and the findings and OEC numbers are in A4 and D1.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip should">Should</span><span class="chip size">M</span></div>
+          <h3>Wizard-of-Oz coach test (hypothesis 2)</h3>
+          <p>A teammate sends a section-specific practice prompt before class; a control group gets a plain reminder.</p>
+          <div class="dod"><b>Done when:</b> both groups have run for a week and the lift against the 15% line is written up in A1.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip should">Should</span><span class="chip size">S</span></div>
+          <h3>Seeded random source for repeatable tests</h3>
+          <p>The last weak spot in the Engineering notes: student picks use Math.random(), so two runs differ.</p>
+          <div class="dod"><b>Done when:</b> tests can pass a seed and get the same picks every run, and the Determinism row is updated.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip should">Should</span><span class="chip size">S</span></div>
+          <h3>Fix "How to check it" in old PR write-ups</h3>
+          <p>Write-ups 01, 02, 04, 05 and 08 tell readers to switch to branches that were deleted after merging.</p>
+          <div class="dod"><b>Done when:</b> each says the change is on main and links the live app instead.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip could">Could</span><span class="chip size">L</span></div>
+          <h3>Seating chart during class</h3>
+          <p>Epic story: a live, name-labeled seating chart as a safety net. Random cold call covers part of this job today.</p>
+          <div class="dod"><b>Done when:</b> a story with GWT scenarios is in stories.md and a first version is merged with tests.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip could">Could</span><span class="chip size">M</span></div>
+          <h3>Set the term week from today's date</h3>
+          <p>Pace uses a week set by hand in Moderator controls. A start date for the term would let the app work it out.</p>
+          <div class="dod"><b>Done when:</b> "Behind pace" follows the calendar, with a test for the first and last week.</div>
+        </article>
+      </div>
+
+      <div class="col" aria-label="In progress">
+        <div class="col-head"><h2><span class="dot" style="background:var(--warn)"></span>In progress</h2><span class="count">0</span></div>
+        <div class="empty">Nothing in progress. Cards move here when someone opens a branch for them.</div>
+      </div>
+
+      <div class="col" aria-label="Done since the audit">
+        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">7</span></div>
+        <p class="col-note">Each one merged with both required checks green.</p>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/11" target="_blank" rel="noopener">PR #11</a></div>
+          <h3>Design notes for the course audit</h3>
+          <p>Charter, MVC, model, algorithms, stack, data and change path, also shared as a Google Doc for the auditor.</p>
+          <span class="meta">29 Nov · audit</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/12" target="_blank" rel="noopener">PR #12</a></div>
+          <h3>Daily live-site check</h3>
+          <p>The browser test runs against the deployed app every day and after each deploy. Closes the D3 "after release" gap.</p>
+          <span class="meta">29 Nov · D3</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/13" target="_blank" rel="noopener">PR #13</a><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/3" target="_blank" rel="noopener">from #3</a></div>
+          <h3>Answer log with CSV export</h3>
+          <p>Ashby's session log, brought up to date with main. Gives us a way to measure the OECs. Closes the D1 gap.</p>
+          <span class="meta">29 Nov · D1</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/14" target="_blank" rel="noopener">PR #14</a></div>
+          <h3>Write-ups updated for the log and live check</h3>
+          <p>B1, B3, C2, C3, D1, D2 and D3, in the repo and in the same Google Doc link.</p>
+          <span class="meta">29 Nov · docs</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/15" target="_blank" rel="noopener">PR #15</a></div>
+          <h3>App errors saved in the session log</h3>
+          <p>Errors on a phone become rows in Export log, and the button shows the count.</p>
+          <span class="meta">29 Nov · D3</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/16" target="_blank" rel="noopener">PR #16</a></div>
+          <h3>Screens moved into views.js</h3>
+          <p>app.js went from 1,418 to 813 lines. The code was moved, not rewritten.</p>
+          <span class="meta">29 Nov · engineering notes</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span></div>
+          <h3>Old branches cleaned up</h3>
+          <p>10 merged branches deleted. The deliberate-break branch for PR #9 is kept.</p>
+          <span class="meta">29 Nov · housekeeping</span>
+        </article>
+
+        <p class="earlier">Before the audit: PRs #1 to #10 (class complete, readback, fit my time, cold call, automated tests and the deliberate break).</p>
+      </div>
+
+      <div class="col" aria-label="Not doing for the final">
+        <div class="col-head"><h2><span class="dot" style="background:var(--stop)"></span>Not doing for the final</h2><span class="count">3</span></div>
+        <p class="col-note">Out of scope for a prototype with fake data and no server.</p>
+
+        <article class="card">
+          <div class="chips"><span class="chip no">Not doing</span><span class="chip size">L</span></div>
+          <h3>Real Canvas import</h3>
+          <p>Needs OAuth, a server and real student photos. The fake import stays, so the prototype stays clear of student privacy rules.</p>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip no">Not doing</span><span class="chip size">M</span></div>
+          <h3>Teaching assistant access</h3>
+          <p>Epic story. Sharing one class between two people needs accounts and a shared database.</p>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip no">Not doing</span><span class="chip size">M</span></div>
+          <h3>Crash reports and usage from every phone</h3>
+          <p>Would mean sending data to a server. The session log covers moderated sessions instead.</p>
+        </article>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="retro" role="tabpanel" aria-labelledby="tab-retro" hidden>
+    <p class="draft">Retro for the stretch from the auditor review to now. Drafted for the team to edit.</p>
+    <div class="retro">
+      <div class="panel">
+        <h2>What we set out to do, and what got done</h2>
+        <p>After the auditor review we set out to close four gaps: measure the OECs (D1), know when the live app breaks (D3), update the write-ups, and, optionally, clean up app.js. By our definition of done (merged through a PR with both checks green, live check green, and the notes and Google Doc updated) all four are done, plus error reporting and branch cleanup.</p>
+        <p>Not done: the seeded random source, which we chose to leave for the final backlog.</p>
+      </div>
+      <div class="panel">
+        <h2>Why the gap</h2>
+        <p>The gap is small and was a choice: seeded random was the lowest-value item, so it waited. The bigger gaps are by design. Real Canvas, TA access and usage at scale need a server and accounts, which a fake-data prototype can't have.</p>
+        <p>What blocked us again and again was tooling, not scope: npm and gh path problems on Windows, Playwright installs, the auditor needing a Google Doc instead of a GitHub link, and an auditor 401 error on the course's side.</p>
+      </div>
+      <div class="panel">
+        <h2>What went well</h2>
+        <ul>
+          <li>The required checks paid off. The cold call test caught a bug that merging the answer log brought in (1,500 storage writes), before it reached users.</li>
+          <li>Small PRs, each with one job and a write-up, were easy to check and merge.</li>
+          <li>The design notes and the Google Doc stayed in step with the code, and the auditor's link never changed.</li>
+          <li>The live-site check passed after every deploy.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>What could have gone better</h2>
+        <ul>
+          <li>Ashby's answer log (PR #3) sat open for three weeks and drifted from main, so it needed a catch-up PR.</li>
+          <li>Keeping a markdown file and a Google Doc in step doubles every docs change.</li>
+          <li>Admins can still merge past failing checks.</li>
+          <li>Deleting merged branches broke the "How to check it" steps in five old write-ups.</li>
+          <li>We haven't run a second round of sessions with professors, so the OECs are measurable but not yet measured.</li>
+        </ul>
+      </div>
+      <div class="panel wide">
+        <h2>Our definition of done</h2>
+        <ul class="dodlist">
+          <li><b>Merged</b>Through a pull request into main, never pushed straight to main.</li>
+          <li><b>Checks green</b>"Unit and integration tests" and "System test (browser)" both pass.</li>
+          <li><b>Live</b>The live-site check passes after the deploy.</li>
+          <li><b>Written up</b>Design notes and the shared Google Doc match; stories get a PR write-up with GWT results.</li>
+          <li><b>Fake data only</b>No real student names or photos anywhere.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const views = ["board", "retro"];
+  function show(name) {
+    if (!views.includes(name)) name = "board";
+    for (const v of views) {
+      document.getElementById(v).hidden = v !== name;
+      document.getElementById("tab-" + v).setAttribute("aria-selected", String(v === name));
+    }
+  }
+  document.querySelectorAll("nav.tabs button").forEach((b) =>
+    b.addEventListener("click", () => { location.hash = b.dataset.view; show(b.dataset.view); }));
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+</script>
