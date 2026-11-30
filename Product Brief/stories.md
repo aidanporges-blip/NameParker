@@ -12,9 +12,9 @@ definitions of done, OEC ratios, usability prompts, and golden and adversarial c
 EPIC STORY
 ----------
 
-As Pascal, four minutes from the door of my next section, I want to run one
-short, timed drill on the students in that specific section, so I walk in able
-to correctly name the faces I was least sure of and can see exactly which names
+As Pascal, four minutes from the door of my next section, I want to practice
+the names of the students in that specific section, so I walk in able to
+correctly name the faces I was least sure of and know exactly which names
 remain shaky.
 
 Scenario: Pre-class drill on the intended section
@@ -24,6 +24,12 @@ Scenario: Pre-class drill on the intended section
   And the first face is on screen within ten seconds
   And the round finishes inside the chosen window
   And the round closes with a private readback of the correct count and the remaining shaky names
+
+Scenario: Less than a minute before class (goes wrong)
+  Given Pascal has less than a minute before Section T starts
+  When he types how many minutes he has
+  Then the app does not start a timed round that would run past the bell
+  And it switches to an untimed round he can end at any time, and says why
 
 
 CHILD STORIES
@@ -39,7 +45,7 @@ Scenario: Section resolved correctly
   When he asks to practice the section he teaches next
   Then the first practice face belongs to that section
 
-Scenario: Ambiguous section
+Scenario: Ambiguous section (goes wrong; not built yet, needs the planned coach)
   Given Sections T and W both meet at 10:00 on different days
   When Pascal says "quiz me on my ten o'clock"
   Then the app asks "T or W?"
@@ -58,6 +64,13 @@ Scenario: Stated time falls between duration options
   Then the app chooses one minute
   And it explains that five minutes would run past the bell
 
+Scenario: Minutes typed in a form the app can't read (goes wrong)
+  Given Pascal is typing his minutes with one thumb
+  When he types "four" instead of a number
+  Then the app keeps the current round length
+  And it says "Type your minutes as a number"
+  And "4.5", ".5" and "0,5" (a comma decimal) are all accepted as numbers
+
 
 3. Answer a name from a face
 
@@ -70,6 +83,12 @@ Scenario: Face-to-name retrieval
   Then Pascal can answer the name without help
   And he gets immediate feedback on whether he was correct
 
+Scenario: Wrong name picked (goes wrong)
+  Given a face is shown for a student Pascal believes he knows
+  When he picks the wrong name
+  Then he sees right away that it was wrong, and the correct name
+  And the student is marked Shaky, even if they were Sure before
+
 
 4. Resurface a missed name
 
@@ -80,6 +99,12 @@ Scenario: Missed name comes back
   Given Pascal is in a round
   When he answers a name wrong
   Then that name reappears within the next two questions
+
+Scenario: The missed student is the only one left (goes wrong)
+  Given only one student in the round is not yet Sure
+  When Pascal misses that student
+  Then the same student is asked again straight away
+  And the round does not stall waiting for two other questions
 
 
 5. See time remaining
@@ -93,6 +118,12 @@ Scenario: Timer visible during the round
   Then he can see how much practice time remains
   And the round ends on time
 
+Scenario: Time runs out before he answers (goes wrong)
+  Given a timed round has a few seconds left
+  When the timer reaches zero while a face is still on screen
+  Then the round ends without waiting for the answer
+  And he sees the readback for the round
+
 
 6. Section-specific readback
 
@@ -105,11 +136,37 @@ Scenario: Readback at the end of the round
   Then he sees the section, the duration, the correct count, and the remaining shaky names
   And the readback is private
 
-Scenario: Missed names requested in a public place
+Scenario: Missed names requested in a public place (goes wrong; not built yet, the app has no voice commands)
   Given audio is on and Pascal is in a crowded corridor
   When he asks to hear the names he keeps getting wrong
   Then the names are shown on screen only
   And the voice says only the count, for example "Three names, on your screen."
+
+
+7. Know when I'm done
+
+As Pascal, I want a clear sign when I know every name in a class, so I can stop
+practicing that class with confidence.
+
+OEC ratio: Instructors who reach 100% and end practice on that class within 30
+seconds of the "Class complete" sign / instructors reaching 100%
+
+Scenario: Last name learned
+  Given Pascal knows every student in Section D except one
+  When he answers that last student correctly and they become Sure
+  Then he sees a full "Class complete!" card
+  And Section D shows Complete with a green check on the Today screen
+
+Scenario: 199 of 200 (goes wrong)
+  Given a class of 200 where 199 students are Sure
+  When Pascal opens the class
+  Then coverage may round to 100%
+  But the class is not marked complete, because one student is still Shaky
+
+Scenario: Slipping back (goes wrong)
+  Given Section D is marked Complete
+  When Pascal later misses a Section D student
+  Then Section D stops showing Complete until that student is Sure again
 
 
 PROGRESS AND COVERAGE (from the usability test plan)
@@ -212,10 +269,12 @@ Scenario: Cold calling does not change practice progress (goes wrong)
 PRACTICE COACH (agentic extension)
 ----------------------------------
 
-As a professor who keeps forgetting to practice, I want an agent that, once it
-knows my preferred learning style and available days, decides when to remind me
-and what kind of session to propose, adjusting based on whether I'm actually
-following through, so I stay on track without building my own study plan.
+Not built. This is being tested Wizard-of-Oz style first: a team member sends
+the suggestions by hand (see hypothesis 2 in the design notes).
+
+As a professor who keeps forgetting to practice, I want practice suggested at
+moments that fit my week and my way of learning, and adjusted to whether I
+actually follow through, so I stay on track without building my own study plan.
 
 Scenario: Adapting to skipped reminders
   Given Pascal keeps skipping Tuesday evening reminders

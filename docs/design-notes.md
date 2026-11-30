@@ -12,15 +12,26 @@ A note on names: **Guess hoo?** is the product. **NameParker** (or Name Parker) 
 
 ### A1. The experiment
 
-**What we are finding out.** Whether instructors who teach more than two classes will use one- to five-minute, targeted practice sessions often enough to actually learn names faster, and whether that is worth a department supporting. The brief states three testable hypotheses:
+**What we are finding out.** Whether instructors who teach more than two classes will use one- to five-minute, targeted practice sessions often enough to actually learn names faster, and whether that is worth a department supporting. The brief states three testable hypotheses.
 
-| Hypothesis | How we test it | Line in the sand |
+Most early product bets miss, so each one has a line in the sand, set before testing, and a decision we take if it misses. A miss tells us what to change next; it does not mean the project failed.
+
+| Hypothesis | How we test it | Line in the sand, and if it misses |
 |---|---|---|
-| If instructors with more than two classes get a roster-ready prototype, at least 40% will finish setup and start three practice rounds in the first week. | Concierge onboarding with the live prototype and sample rosters. | 40% activation, and 50% of activated users completing three rounds. |
-| If a coach proposes a section-specific session in the ten minutes before class, more instructors will practice than with a fixed calendar reminder. | Wizard of Oz: a team member sends the tailored recommendation; the control group gets a plain reminder. | At least a 15% relative lift, with no more than one wrong-section round per 100. |
-| If missed names come back inside a short round, recall of those names improves over two weeks versus plain roster review. | The adaptive prototype versus a static photo roster. | At least a 20 percentage-point improvement. |
+| If instructors with more than two classes get a roster-ready prototype, at least 40% will finish setup and start three practice rounds in the first week. | Concierge onboarding with the live prototype and sample rosters. | 40% activation, and 50% of activated users completing three rounds. **If it misses:** setup is the blocker, so we simplify onboarding (a ready sample roster on first open, fewer steps) and retest before adding features. |
+| If a coach proposes a section-specific session in the ten minutes before class, more instructors will practice than with a fixed calendar reminder. | Wizard of Oz: a team member sends the tailored recommendation; the control group gets a plain reminder. | At least a 15% relative lift, with no more than one wrong-section round per 100. **If it misses:** we don't build the coach; a plain reminder is cheaper, and the effort goes into the drill itself. |
+| If missed names come back inside a short round, recall of those names improves over two weeks versus plain roster review. | The adaptive prototype versus a static photo roster. | At least a 20 percentage-point improvement. **If it misses:** we try spacing misses further apart (next session, not within two questions) before claiming the app beats a photo roster. |
 
-**Assumptions underneath them:** instructors feel the problem (misnaming students is embarrassing and costs participation); they have short gaps before class; they will practice on a phone in those gaps; and the roster with photos is easy to get (from Canvas).
+**Assumptions underneath them,** and how we check each:
+
+| Assumption | How we check it | Where it stands |
+|---|---|---|
+| Instructors feel the problem (misnaming students is embarrassing and costs participation). | At onboarding, ask: "In the last two weeks, did you avoid using a student's name or get one wrong?" At least half say yes. | Not measured yet. |
+| They have short gaps before class. | Ask for their class times at onboarding; the session log shows whether rounds start in the 15 minutes before a class. At least half do. | Not measured yet; the session log can show it. |
+| They will practice on a phone in those gaps. | In usability sessions, watch whether testers finish a round one-handed while walking. | Partly: testers did, but would not type names (see A4), so typing was removed. |
+| The roster with photos is easy to get (from Canvas). | Ask three instructors to open their Canvas roster with photos and time it. Under five minutes each. | Not checked yet; the prototype uses fake Canvas data. |
+
+**Terms:** *concierge* means a team member does the onboarding by hand. *Wizard of Oz* means a person does, behind the scenes, what the software would do, so the idea can be tested before it is built. *OEC* (overall evaluation criterion) is the one ratio that says whether a story is working. *Line in the sand* is the result we commit to before testing.
 
 **Why an app, and not something cheaper.** The cheap alternatives are the LMS photo roster, paper or Quizlet flashcards, and memory. None of them can do the three things the hypotheses depend on:
 - **Practice the names most at risk first**: missed names come back within two questions, and Sure students drop out of the set.
@@ -49,14 +60,16 @@ Full stories with Given-When-Then scenarios, including non-happy paths, are in [
 | Story (short) | OEC | Built in |
 |---|---|---|
 | Epic: one short drill on the section I'm about to teach, so I walk in knowing the faces I was least sure of | Correct-section starts / all session starts | Core app |
+| Identify the section I'm about to teach | First rounds started on the section the moderator named / sessions started | Core app |
 | Choose a duration that fits my time | Rounds completed within the stated window / rounds started | PR #4, #5 (Fit my time) |
+| Answer a name from a face | Faces answered within 10 seconds / faces shown | Core app |
 | A missed name comes back | Previously missed names later correct / previously missed names resurfaced | Story 4 fix |
 | Know how much time is left | Rounds ended on time / timed rounds started | Core app |
-| Section-specific readback | Correct shaky-name readbacks / completed rounds | PR #2 |
-| A clear sign when I know every name | Instructors who reach 100% and stop searching for a finish / instructors reaching 100% | PR #1, #6 |
+| Section-specific readback | Rounds after which the professor names the still-shaky students when asked / completed rounds | PR #2 |
+| A clear sign when I know every name | Instructors who end practice on that class within 30 seconds of "Class complete" / instructors reaching 100% | PR #1, #6 |
 | Random cold call in class | Professors who generate a cold-call list in a week / active professors | PR #8 |
 
-Each of these stories has a happy-path scenario and at least one "goes wrong" scenario in `stories.md` or in its PR write-up (for example: a missed last student, 199 of 200 Sure, everyone already cold called).
+Every OEC above is something we can see: in the exported session log (round starts and ends, answers with their timing, the section), or by a moderator watching a session (which section the professor meant, whether they can say who is still shaky). Each key story has a happy-path scenario and at least one "goes wrong" scenario in `stories.md` (for example: under a minute before class, the only shaky student missed, 199 of 200 Sure, everyone already cold called). Scenarios that are not built yet are marked there. The story statements describe the need, not a solution; the coach story is tested by hand first (A1, hypothesis 2).
 
 ### A4. Testing with users
 
@@ -110,16 +123,18 @@ All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `ind
 
 **Comparables, affordance by affordance:**
 
-| Affordance | Quizlet | Duolingo | Google Calendar | Guess hoo? |
+| Affordance | Quizlet | Duolingo | Anki | Guess hoo? |
 |---|---|---|---|---|
-| Start practicing fast | Pick a set, then a mode | One big "Start" button | n/a | Class → Practice these names → Start |
-| Short, bounded sessions | Untimed by default | Short lessons | n/a | 1/5/10-minute rounds, or fit to "I have 4 minutes" |
-| Focus on weak items | "Learn" mode repeats misses | Reviews weak words | n/a | Missed names return within two questions; Sure students drop out |
-| Immediate feedback | Right/wrong per card | Right/wrong with sound | n/a | Right/wrong with the correct name and its pronunciation |
-| Progress you can read | Mastery per set | Streaks and XP | n/a | Coverage per class, pace by week, a clear Complete |
-| What to take | Practice modes, visible progress | One obvious next action, fast feedback | The next event as context | All of these |
-| What not to take | Building or browsing study sets first | Streak pressure that trivializes student identity | Generic reminders that never adapt | (We avoid them) |
-| Knows what's next | No | No | Yes, the next event | Not yet: the planned coach would use the calendar |
+| Start practicing fast | Pick a set, then a mode | One big "Start" button | Open a deck, tap Study Now | Class → Practice these names → Start |
+| Short, bounded sessions | Untimed by default | Short lessons | A daily card limit, not a time limit | 1/5/10-minute rounds, or fit to "I have 4 minutes" |
+| Focus on weak items | "Learn" mode repeats misses | Reviews weak words | Spaced repetition: a missed card comes back within minutes, a known one days later | Missed names return within two questions; Sure students drop out |
+| Immediate feedback | Right/wrong per card | Right/wrong with sound | You flip the card and grade yourself | Right/wrong with the correct name and its pronunciation |
+| Progress you can read | Mastery per set | Streaks and XP | Cards due and review statistics | Coverage per class, pace by week, a clear Complete |
+| What to take | Practice modes, visible progress | One obvious next action, fast feedback | Spacing reviews by how well each item is known | All of these |
+| What not to take | Building or browsing study sets first | Streak pressure that trivializes student identity | Grading yourself, and building your own deck first | (We avoid them) |
+| Knows what's next | No | No | No | Not yet: the planned coach would use the calendar |
+
+Anki replaced Google Calendar as the third comparable: Calendar shared only one affordance (knowing the next class), which the planned coach would get from the calendar itself (see C3), while Anki is the closest tool to what instructors who make their own flashcards use today.
 
 ### B3. Model entities
 
@@ -131,6 +146,7 @@ All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `ind
 | **Practice round** | the current question and answer options, score, timer, the re-ask list, questions asked, whether it just completed the class | **is about** one Section | No (memory only) |
 | **Cold call list** | per Section: students already called with no replacement | **belongs to** one Section | No (memory only) |
 | **Settings** | active class, week, mode, timer length, names filter | | Yes |
+| **Log event** (session log) | `timestamp`, `event` (round_start, first_face, answer, round_end, error), `round`, `section`, and per event: `student_id`, `student_name`, `result`, `ms`, `reason`, `score`, `message`, `where` | **is about** one Section and, for answers, one Student; many events **make up** one Practice round | Yes (separately, under `guess-hoo-log-v1`) |
 
 Status words in the UI map to the stored values: New = `new`, Shaky = `learning`, Sure = `confident`.
 
@@ -199,6 +215,7 @@ We don't offer an API or package to others. Built ourselves: everything in the a
 | **Browser storage** | `storage.js` reads and writes one JSON entry in local storage. | Built |
 | **Speech** | The browser's `speechSynthesis` API, called by the speaker buttons. | Built |
 | **CSV export** (answer log for usability sessions) | Export log in Moderator controls downloads a CSV file, one row per event, including any errors. | Built (PR #13, from #3) |
+| **Error reporting** | The browser's `error` and `unhandledrejection` events, caught in `app.js` and saved through `logEvent()` in `storage.js`. | Built (PR #15) |
 | **Calendar** (for the planned coach: "my ten o'clock") | Would read the instructor's class schedule. | Not built (Wizard of Oz only) |
 
 ---
@@ -211,13 +228,13 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 
 | Step | What you see (reward) | Where in the code | OEC it feeds |
 |---|---|---|---|
-| 1. Open **Research Seminar** | The class and its roster | `classScreen` (view), `pickSection` (controller) | Correct-section starts |
-| 2. **Practice these names → Start practice** (or type minutes in "Minutes until class") | The first face within a second; the timer if timed | `sectionMenuScreen`, `launch`, `fitDuration`, `startPractice` | Rounds completed within the stated window |
-| 3. Answer, and miss one on purpose | Right/wrong at once; the missed student comes back within two questions | `answer`, `chooseStudent` (re-ask list) | Previously missed names later correct |
-| 4. Keep going until everyone is Sure | A full "Class complete!" card | `answer` sets `justCompleted`; `isComplete`; `practiceScreen` | Instructors reaching 100% who stop searching for a finish |
-| 5. **End practice** | A readback: score, names that became Sure, who's still shaky | `endPractice`, `recapView` | Correct shaky-name readbacks |
-| 6. Back on **Today** | The class marked Complete with a green check | `homeScreen` | (same as step 4) |
-| 7. **Random cold call** in class | The wheel lands on a student; nobody repeats until everyone's called | `coldCallScreen`, `coldCallGenerate`, `coldCallSpin` | Professors who generate a cold-call list in a week |
+| 1. Open **Research Seminar** | The class and its roster | View: `classScreen` in `views.js`. Controller: `pickSection` in `app.js`. Model: the Section in `data.js` | First rounds started on the intended section |
+| 2. **Practice these names → Start practice** (or type minutes in "Minutes until class") | The first face within a second; the timer if timed | View: `sectionMenuScreen` in `views.js`. Controller: `launch`, `fitDuration`, `startPractice` in `app.js` | Rounds completed within the stated window |
+| 3. Answer, and miss one on purpose | Right/wrong at once; the missed student comes back within two questions | Controller: `answer`, `chooseStudent` (re-ask list) in `app.js`. Model: the Student's `status` and `missedCount` | Faces answered within 10 seconds; previously missed names later correct |
+| 4. Keep going until everyone is Sure | A full "Class complete!" card | Controller: `answer` sets `justCompleted`, rule `isComplete` in `app.js`. View: `practiceScreen` in `views.js` | Instructors who end practice within 30 seconds of "Class complete" |
+| 5. **End practice** | A readback: score, names that became Sure, who's still shaky | Controller: `endPractice` in `app.js`. View: `recapView` in `views.js` | Professors who can name the still-shaky students |
+| 6. Back on **Today** | The class marked Complete with a green check | View: `homeScreen` in `views.js`. Saved by `saveProgress` in `storage.js` | (same as step 4) |
+| 7. **Random cold call** in class | The wheel lands on a student; nobody repeats until everyone's called | View: `coldCallScreen`, `wheelSvg` in `views.js`. Controller: `coldCallGenerate`, `coldCallSpin` in `app.js` | Professors who generate a cold-call list in a week |
 
 **Measuring the OECs:** the session log records each round and answer with a timestamp, and Export log (in Moderator controls) downloads it as a CSV. From it we can compute rounds completed within the chosen time (each round's end reason and seconds played against its duration), previously missed names later answered correctly (answer rows per student), time to first face, and which sections were practiced. It covers moderated sessions on one device; there is no usage data from real users at scale yet.
 
@@ -232,6 +249,8 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 | **Canvas roster** (names and photos) | Real students without typing anything | The university, through Canvas. Student photos are sensitive (they are student records), so the app should read them only with the instructor's permission and keep them on the device, not on our servers. |
 | **Calendar** | Knowing "my next class" for the coach | The instructor's calendar provider. Only the class times are needed, not event details. |
 | **Student-recorded pronunciations** | Correct pronunciation instead of a guess | The students, who must opt in. Until then the app should label guessed pronunciations as unverified. |
+| **Email** (course announcements, class lists) | Rosters and class times without Canvas | The instructor's email provider. Reading a mailbox is far more access than the stories need, so we would ask for a file or a Canvas link instead. |
+| **Existing accounts** (university sign-in) | One login, the instructor's own courses, progress on any device | The university's sign-in service, and then us: progress would move from the device to our server, so we would need a privacy review and a data-retention rule first. |
 
 Today's choice (fake data, kept on the device) keeps the prototype clear of student privacy rules while we learn whether the practice loop works.
 
@@ -240,7 +259,7 @@ Today's choice (fake data, kept on the device) keeps the prototype clear of stud
 **How a change reaches users:**
 1. Work happens on a **branch**, and opens a **pull request** with a write-up (story, scenarios, results) in `docs/pull-requests/`.
 2. **GitHub Actions** runs the tests on every push and pull request: unit and integration tests (`npm test`), then the browser system test (`npm run test:system`).
-3. Both checks are **required**: GitHub blocks merging into `main` until they pass. Teammates usually review too.
+3. Both checks are **required**: GitHub blocks merging into `main` until they pass, for everyone, admins included. Teammates usually review too.
 4. Merging into `main` **deploys automatically** to GitHub Pages in about a minute.
 5. Rolling back is one `git revert`, deployed the same way.
 
