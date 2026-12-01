@@ -245,7 +245,8 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
    (tools/apps-script/photo-receiver.gs). This is NOT anonymous and is kept apart from the session log:
    it has its own consent and its own Drive folder. Never a photo of a student. */
 
-let PHOTO_SEND_URL = ""; // the photo Apps Script web app address; empty means the photo feature is off
+// The photo Apps Script web app address (Deploy → Manage deployments); set to "" to turn the photo feature off.
+let PHOTO_SEND_URL = "https://script.google.com/macros/s/AKfycbwL6afmj4loB8tY8GwRVCXkYHzYbZbVRTX5TCqp_mfAXP50oGt42s7ARqGMh2PgKXtU/exec";
 
 // True if the photo feature is set up (an address is set and this isn't an automated test).
 function canSendPhoto() {
