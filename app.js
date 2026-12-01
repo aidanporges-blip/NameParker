@@ -779,12 +779,11 @@ const ACTIONS = {
     setSending(!isSending());
     render();
   },
-  // Session photo: consent, then the browser's own camera prompt, then capture, then send (see storage.js).
-  photoOpen: () => {
-    state.photo = { step: "consent" };
-    render();
+  // Session photo. The Today notice is the consent, so this opens the camera straight away (see storage.js).
+  photoFromNotice: () => {
+    dismissSendNotice(); // the consent card has been acted on; don't show it again this visit
+    startCamera();
   },
-  photoStart: () => startCamera(),
   photoCapture: () => {
     const v = document.getElementById("photo-video");
     if (!v || !v.videoWidth) return;

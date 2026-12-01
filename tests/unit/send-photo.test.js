@@ -45,39 +45,43 @@ test("a photo sends even when anonymous usage sending is turned off", () => {
   assert.equal(run("__fetches.length"), 1, "the photo has its own consent, separate from the usage toggle");
 });
 
-test("automated test browsers never send a photo and see no photo button", () => {
+test("automated test browsers never send a photo, and the Today notice doesn't offer one", () => {
   const run = setup({ webdriver: true });
   run(`sendSessionPhoto("${IMG}")`);
   assert.equal(run("__fetches.length"), 0);
-  run("state.modOpen = true");
-  assert.ok(!run("moderatorPanel()").includes("Take session photo"));
+  run(`go("home")`);
+  assert.ok(!run("homeScreen()").includes("Take photo"));
 });
 
-test("Moderator controls shows the photo button only when the feature is set up", () => {
-  const off = setup({ url: "" });
-  off("state.modOpen = true");
-  assert.ok(!off("moderatorPanel()").includes("Take session photo"));
+test("the photo is offered in the Today consent notice, not in Moderator controls", () => {
+  const off = setup({ url: "" }); // photo not set up
+  assert.ok(!off("homeScreen()").includes("Take photo"));
   const on = setup();
+  assert.match(on("homeScreen()"), /Take photo/);
   on("state.modOpen = true");
-  assert.match(on("moderatorPanel()"), /Take session photo/);
+  assert.ok(!on("moderatorPanel()").includes("Take session photo"), "no longer in Moderator controls");
 });
 
-test("the consent step explains the photo and names the limit before any camera opens", () => {
+test("the consent notice explains the photo and names the limit before any camera opens", () => {
   const run = setup();
-  run("ACTIONS.photoOpen()");
-  assert.equal(run("state.photo.step"), "consent");
-  const html = run("moderatorPanel()");
-  assert.match(html, /person testing the app/);
-  assert.match(html, /Never take a photo of a student/);
-  assert.match(html, /It is not anonymous/);
-  assert.equal(run("__fetches.length"), 0, "nothing sent at the consent step");
+  const html = run("homeScreen()");
+  assert.match(html, /take a photo of/);
+  assert.match(html, /never of a student/);
+  assert.match(html, /not anonymous/);
+  assert.equal(run("__fetches.length"), 0, "nothing sent from the notice");
 });
 
-test("cancelling the consent step clears the photo flow", () => {
-  const run = setup();
-  run("ACTIONS.photoOpen()");
-  run("ACTIONS.photoClose()");
-  assert.equal(run("state.photo"), null);
+test("Take photo opens the camera and dismisses the notice; Skip just dismisses", () => {
+  const take = setup();
+  take("ACTIONS.photoFromNotice()");
+  assert.ok(take("state.photo") !== null, "the photo flow started");
+  assert.equal(take("sendNoticeSeen()"), true);
+  assert.ok(!take("homeScreen()").includes("Take photo"), "the notice is gone");
+
+  const skip = setup();
+  skip("ACTIONS.dismissSendNotice()");
+  assert.equal(skip("sendNoticeSeen()"), true);
+  assert.ok(!skip("homeScreen()").includes("Take photo"));
 });
 
 test("capture does nothing without a live camera frame", () => {

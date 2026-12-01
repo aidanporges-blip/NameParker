@@ -172,7 +172,7 @@ function homeScreen() {
       </div>
       ${rotunda()}
     </section>
-    ${canSend() && !sendNoticeSeen() ? sendNotice() : ""}
+    ${(canSend() || canSendPhoto()) && !sendNoticeSeen() ? sendNotice() : ""}
     <div class="section-head"><h2 class="h2">Your classes</h2><span class="meta">${keys.length} sections</span></div>
     <div class="card list">${rows}</div>
     <button class="add-row" data-action="go" data-arg="addClass">${icon("plus", 18, 2.6)} Add a class</button>`;
@@ -422,11 +422,18 @@ function practiceScreen() {
   return html;
 }
 
-// Shown once on Today when this copy of the app sends its anonymous log to the team.
+// Shown once on Today: tells the tester what the app sends, and (when set up) offers the session photo.
+// This card is the photo's consent, so taking the photo from here opens the camera straight away.
 function sendNotice() {
-  return `<div class="nudge" role="status">
-    <div class="grow"><p class="nudge-title">This test version sends anonymous usage</p><p class="nudge-sub">What you tap and how long it takes goes to the Guess hoo team, never student names. Turn it off in Moderator controls.</p></div>
-    <button class="chip-btn solid" data-action="dismissSendNotice">OK</button>
+  const photo = canSendPhoto();
+  const parts = [];
+  if (canSend()) parts.push("This test version sends anonymous usage to the Guess hoo team — what you tap and how long it takes, never student names. You can turn that off in Moderator controls.");
+  if (photo) parts.push("We'd also like to take a photo of <b>you</b>, so the team remembers who we tested. The photo is not anonymous, and is never of a student.");
+  return `<div class="nudge${photo ? " nudge-consent" : ""}" role="status">
+    <div class="grow"><p class="nudge-title">Before you start</p><p class="nudge-sub">${parts.join(" ")}</p></div>
+    ${photo
+      ? `<div class="consent-actions"><button class="chip-btn" data-action="dismissSendNotice">Skip photo</button><button class="chip-btn solid" data-action="photoFromNotice">Take photo</button></div>`
+      : `<button class="chip-btn solid" data-action="dismissSendNotice">OK</button>`}
   </div>`;
 }
 
@@ -618,11 +625,6 @@ function moderatorPanel() {
             ? `<button class="mod-reset" data-action="toggleSending" aria-pressed="${isSending()}">Send anonymous usage: ${isSending() ? "On" : "Off"}</button>
                <p class="mod-note">${isSending() ? "Events go to the team's Sheet, without student names." : "Nothing leaves this phone."}</p>`
             : ""}
-          ${canSendPhoto()
-            ? `<p class="mod-label">Session photo</p>
-               <button class="mod-reset" data-action="photoOpen">Take session photo</button>
-               <p class="mod-note">A photo of you, the tester, sent to the team. Asks first. Never a student.</p>`
-            : ""}
           ${state.modMessage ? `<p class="mod-note">${esc(state.modMessage)}</p>` : ""}
         </div>`
       : ""}
@@ -634,11 +636,7 @@ function photoOverlay() {
   if (!state.photo) return "";
   const p = state.photo;
   let inner;
-  if (p.step === "consent") {
-    inner = `<h3 class="photo-title">Session photo</h3>
-      <p class="photo-text">This uses the camera to take a photo of <b>you, the person testing the app</b>, and sends it to the Guess hoo team so we can remember who we tested. It is not anonymous. Never take a photo of a student.</p>
-      <div class="photo-row"><button class="btn btn-secondary" data-action="photoClose">Cancel</button><button class="btn btn-primary" data-action="photoStart">Take photo</button></div>`;
-  } else if (p.step === "camera") {
+  if (p.step === "camera") {
     inner = `<p class="photo-text">Allow camera access when the browser asks, then line up your face.</p>
       <video id="photo-video" class="photo-view" autoplay playsinline muted></video>
       <div class="photo-row"><button class="btn btn-secondary" data-action="photoClose">Cancel</button><button class="btn btn-primary" data-action="photoCapture">Capture</button></div>`;
