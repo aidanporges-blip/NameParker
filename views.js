@@ -618,8 +618,38 @@ function moderatorPanel() {
             ? `<button class="mod-reset" data-action="toggleSending" aria-pressed="${isSending()}">Send anonymous usage: ${isSending() ? "On" : "Off"}</button>
                <p class="mod-note">${isSending() ? "Events go to the team's Sheet, without student names." : "Nothing leaves this phone."}</p>`
             : ""}
+          ${canSendPhoto()
+            ? `<p class="mod-label">Session photo</p>
+               <button class="mod-reset" data-action="photoOpen">Take session photo</button>
+               <p class="mod-note">A photo of you, the tester, sent to the team. Asks first. Never a student.</p>`
+            : ""}
           ${state.modMessage ? `<p class="mod-note">${esc(state.modMessage)}</p>` : ""}
         </div>`
       : ""}
-  </div>`;
+  </div>${photoOverlay()}`;
+}
+
+// The session photo flow, shown over everything. Steps: consent, camera, preview, sending, done/error.
+function photoOverlay() {
+  if (!state.photo) return "";
+  const p = state.photo;
+  let inner;
+  if (p.step === "consent") {
+    inner = `<h3 class="photo-title">Session photo</h3>
+      <p class="photo-text">This uses the camera to take a photo of <b>you, the person testing the app</b>, and sends it to the Guess hoo team so we can remember who we tested. It is not anonymous. Never take a photo of a student.</p>
+      <div class="photo-row"><button class="btn btn-secondary" data-action="photoClose">Cancel</button><button class="btn btn-primary" data-action="photoStart">Take photo</button></div>`;
+  } else if (p.step === "camera") {
+    inner = `<p class="photo-text">Allow camera access when the browser asks, then line up your face.</p>
+      <video id="photo-video" class="photo-view" autoplay playsinline muted></video>
+      <div class="photo-row"><button class="btn btn-secondary" data-action="photoClose">Cancel</button><button class="btn btn-primary" data-action="photoCapture">Capture</button></div>`;
+  } else if (p.step === "preview") {
+    inner = `<img class="photo-view" src="${p.dataUrl}" alt="Photo you just took">
+      <div class="photo-row"><button class="btn btn-secondary" data-action="photoRetake">Retake</button><button class="btn btn-primary" data-action="photoUpload">Send to team</button></div>`;
+  } else if (p.step === "sending") {
+    inner = `<p class="photo-text">Sending the photo&hellip;</p>`;
+  } else {
+    inner = `<p class="photo-text">${esc(p.message || "")}</p>
+      <div class="photo-row"><button class="btn btn-primary" data-action="photoClose">Close</button></div>`;
+  }
+  return `<div class="photo-overlay" role="dialog" aria-modal="true" aria-label="Session photo"><div class="photo-card">${inner}</div></div>`;
 }

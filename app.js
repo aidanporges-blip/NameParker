@@ -63,6 +63,7 @@ const state = {
   addClass: { picked: CANVAS_COURSES[0].id, query: "" },
   coldCall: freshColdCall(5), // Random cold call page (not saved)
   coldCalled: {}, // per class: ids already cold called with no replacement, e.g. { E: [...] } (not saved)
+  photo: null, // session photo flow: null, or { step, dataUrl, message } (not saved)
 };
 
 // Pick up where the professor left off, if this browser has saved progress.
@@ -74,6 +75,7 @@ if (savedProgress) {
 
 let timerId = null;
 let classTappedAt = null; // when the class was tapped on the home screen, for the first_face event
+let photoStream = null; // the live camera stream during the session photo flow (not in state: can't be serialized)
 
 /* ---------------- Helpers ---------------- */
 
@@ -535,6 +537,15 @@ function render() {
 
   document.querySelector(".scroll").scrollTop = keepScroll;
   lastRenderedTab = state.tab;
+
+  // render() rebuilds the HTML, so re-attach the live camera stream to the fresh <video> each time.
+  if (state.photo && state.photo.step === "camera" && photoStream) {
+    const v = document.getElementById("photo-video");
+    if (v && v.srcObject !== photoStream) {
+      v.srcObject = photoStream;
+      v.play().catch(() => {});
+    }
+  }
 }
 
 /* ---------------- Navigation and actions ---------------- */
@@ -768,8 +779,75 @@ const ACTIONS = {
     setSending(!isSending());
     render();
   },
+  // Session photo: consent, then the browser's own camera prompt, then capture, then send (see storage.js).
+  photoOpen: () => {
+    state.photo = { step: "consent" };
+    render();
+  },
+  photoStart: () => startCamera(),
+  photoCapture: () => {
+    const v = document.getElementById("photo-video");
+    if (!v || !v.videoWidth) return;
+    const scale = Math.min(1, 640 / v.videoWidth); // keep the upload small
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(v.videoWidth * scale);
+    canvas.height = Math.round(v.videoHeight * scale);
+    canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+    stopPhotoStream();
+    state.photo = { step: "preview", dataUrl };
+    render();
+  },
+  photoRetake: () => startCamera(),
+  photoUpload: () => {
+    const dataUrl = state.photo && state.photo.dataUrl;
+    if (!dataUrl) return;
+    state.photo = { step: "sending", dataUrl };
+    render();
+    sendSessionPhoto(dataUrl).then((ok) => {
+      state.photo = ok
+        ? { step: "done", message: "Photo sent. Open the session photos folder to check it saved." }
+        : { step: "error", message: "Couldn't send the photo. Check the connection and try again.", dataUrl };
+      render();
+    });
+  },
+  photoClose: () => {
+    stopPhotoStream();
+    state.photo = null;
+    render();
+  },
   reset: () => resetAll(),
 };
+
+function stopPhotoStream() {
+  if (photoStream) {
+    photoStream.getTracks().forEach((t) => t.stop());
+    photoStream = null;
+  }
+}
+
+// Opens the camera and shows the live view. The browser asks the moderator for camera access here.
+function startCamera() {
+  stopPhotoStream();
+  const media = typeof navigator !== "undefined" && navigator.mediaDevices;
+  if (!media || !media.getUserMedia) {
+    state.photo = { step: "error", message: "This browser can't open the camera here. Try Chrome or Safari." };
+    return render();
+  }
+  state.photo = { step: "camera" };
+  render();
+  media.getUserMedia({ video: { facingMode: "user" }, audio: false }).then(
+    (stream) => {
+      if (!state.photo || state.photo.step !== "camera") return stream.getTracks().forEach((t) => t.stop());
+      photoStream = stream;
+      render(); // the render hook attaches the stream to the <video>
+    },
+    () => {
+      state.photo = { step: "error", message: "Camera access was blocked. Allow the camera and try again." };
+      render();
+    }
+  );
+}
 
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
