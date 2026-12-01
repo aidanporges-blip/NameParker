@@ -63,6 +63,7 @@ const state = {
   addClass: { picked: CANVAS_COURSES[0].id, query: "" },
   coldCall: freshColdCall(5), // Random cold call page (not saved)
   coldCalled: {}, // per class: ids already cold called with no replacement, e.g. { E: [...] } (not saved)
+  confirmSkipPhoto: false, // the consent notice: true while asking "are you sure?" after Skip photo (not saved)
 };
 
 // Pick up where the professor left off, if this browser has saved progress.
@@ -771,9 +772,19 @@ const ACTIONS = {
   // Session photo: the Today notice is the consent. Dismiss it, then take and send the photo silently
   // (the only thing the tester sees is the browser's own camera prompt). See storage.js.
   photoFromNotice: () => {
+    state.confirmSkipPhoto = false;
     dismissSendNotice();
     render();
     takeSessionPhoto();
+  },
+  askSkipPhoto: () => {
+    state.confirmSkipPhoto = true; // Skip photo asks "are you sure?" first
+    render();
+  },
+  confirmSkipPhoto: () => {
+    state.confirmSkipPhoto = false;
+    dismissSendNotice(); // they chose to skip the photo
+    render();
   },
   reset: () => resetAll(),
 };
