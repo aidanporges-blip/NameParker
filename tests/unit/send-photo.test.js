@@ -92,11 +92,13 @@ test("capture does nothing without a live camera frame", () => {
   assert.equal(run("__fetches.length"), 0);
 });
 
-test("a taken photo shows a preview with Send and Retake", () => {
+test("there is no preview or Send step; the photo sends itself", () => {
   const run = setup();
-  run(`state.photo = { step: "preview", dataUrl: "${IMG}" }`);
-  const html = run("photoOverlay()");
-  assert.match(html, /data-action="photoUpload"/);
-  assert.match(html, /data-action="photoRetake"/);
-  assert.ok(html.includes(IMG));
+  assert.equal(run("typeof ACTIONS.photoUpload"), "undefined", "no manual send action");
+  run(`state.photo = { step: "sending" }`);
+  assert.match(run("photoOverlay()"), /sending the photo/i);
+  run(`state.photo = { step: "done", message: "Photo sent." }`);
+  const done = run("photoOverlay()");
+  assert.match(done, /Photo sent\./);
+  assert.ok(!done.includes("Send to team"));
 });

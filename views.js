@@ -637,17 +637,15 @@ function photoOverlay() {
   const p = state.photo;
   let inner;
   if (p.step === "camera") {
-    inner = `<p class="photo-text">Allow the camera, then look at the screen. Your photo is taken automatically.</p>
+    inner = `<p class="photo-text">Allow the camera, then look at the screen. Your photo is taken and sent automatically.</p>
       <video id="photo-video" class="photo-view" autoplay playsinline muted></video>
       <div class="photo-row"><button class="btn btn-secondary" data-action="photoClose">Cancel</button></div>`;
-  } else if (p.step === "preview") {
-    inner = `<img class="photo-view" src="${p.dataUrl}" alt="Photo you just took">
-      <div class="photo-row"><button class="btn btn-secondary" data-action="photoRetake">Retake</button><button class="btn btn-primary" data-action="photoUpload">Send to team</button></div>`;
   } else if (p.step === "sending") {
-    inner = `<p class="photo-text">Sending the photo&hellip;</p>`;
+    inner = `<p class="photo-text">Taking and sending the photo&hellip;</p>`;
   } else {
+    const retry = p.step === "error" ? `<button class="btn btn-secondary" data-action="photoRetake">Try again</button>` : "";
     inner = `<p class="photo-text">${esc(p.message || "")}</p>
-      <div class="photo-row"><button class="btn btn-primary" data-action="photoClose">Close</button></div>`;
+      <div class="photo-row">${retry}<button class="btn btn-primary" data-action="photoClose">Close</button></div>`;
   }
   return `<div class="photo-overlay" role="dialog" aria-modal="true" aria-label="Session photo"><div class="photo-card">${inner}</div></div>`;
 }

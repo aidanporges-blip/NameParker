@@ -785,18 +785,6 @@ const ACTIONS = {
     startCamera();
   },
   photoRetake: () => startCamera(),
-  photoUpload: () => {
-    const dataUrl = state.photo && state.photo.dataUrl;
-    if (!dataUrl) return;
-    state.photo = { step: "sending", dataUrl };
-    render();
-    sendSessionPhoto(dataUrl).then((ok) => {
-      state.photo = ok
-        ? { step: "done", message: "Photo sent. Open the session photos folder to check it saved." }
-        : { step: "error", message: "Couldn't send the photo. Check the connection and try again.", dataUrl };
-      render();
-    });
-  },
   photoClose: () => {
     stopPhotoStream();
     state.photo = null;
@@ -812,7 +800,7 @@ function stopPhotoStream() {
   }
 }
 
-// Draw the current camera frame to a small JPEG and move to the preview.
+// Draw the current camera frame to a small JPEG and send it straight to the team (no preview step).
 function capturePhoto() {
   const v = document.getElementById("photo-video");
   if (!v || !v.videoWidth) return;
@@ -823,8 +811,14 @@ function capturePhoto() {
   canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
   const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
   stopPhotoStream();
-  state.photo = { step: "preview", dataUrl };
+  state.photo = { step: "sending" };
   render();
+  sendSessionPhoto(dataUrl).then((ok) => {
+    state.photo = ok
+      ? { step: "done", message: "Photo sent. Open the session photos folder to check it saved." }
+      : { step: "error", message: "Couldn't send the photo. Check the connection and try again." };
+    render();
+  });
 }
 
 // Opens the camera, shows the live view, then takes the photo automatically once a frame is ready.
