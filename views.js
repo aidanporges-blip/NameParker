@@ -426,13 +426,19 @@ function practiceScreen() {
 // This card is the photo's consent, so taking the photo from here opens the camera straight away.
 function sendNotice() {
   const photo = canSendPhoto();
+  if (photo && state.confirmSkipPhoto) {
+    return `<div class="nudge nudge-consent" role="status">
+      <div class="grow"><p class="nudge-title">Skip the photo?</p><p class="nudge-sub">Without a photo the team won't have a face to match to this session. You can still add one.</p></div>
+      <div class="consent-actions"><button class="chip-btn" data-action="confirmSkipPhoto">Skip anyway</button><button class="chip-btn solid" data-action="photoFromNotice">Take photo</button></div>
+    </div>`;
+  }
   const parts = [];
   if (canSend()) parts.push("This test version sends anonymous usage to the Guess hoo team — what you tap and how long it takes, never student names. You can turn that off in Moderator controls.");
   if (photo) parts.push("We'd also like to take a photo of <b>you</b>, so the team remembers who we tested. The photo is not anonymous, and is never of a student.");
   return `<div class="nudge${photo ? " nudge-consent" : ""}" role="status">
     <div class="grow"><p class="nudge-title">Before you start</p><p class="nudge-sub">${parts.join(" ")}</p></div>
     ${photo
-      ? `<div class="consent-actions"><button class="chip-btn" data-action="dismissSendNotice">Skip photo</button><button class="chip-btn solid" data-action="photoFromNotice">Take photo</button></div>`
+      ? `<div class="consent-actions"><button class="chip-btn" data-action="askSkipPhoto">Skip photo</button><button class="chip-btn solid" data-action="photoFromNotice">Take photo</button></div>`
       : `<button class="chip-btn solid" data-action="dismissSendNotice">OK</button>`}
   </div>`;
 }

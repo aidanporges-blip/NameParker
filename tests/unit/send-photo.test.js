@@ -81,9 +81,12 @@ test("Take photo dismisses the notice and shows no dialog of our own", () => {
   assert.equal(run("typeof takeSessionPhoto"), "function");
 });
 
-test("Skip photo just dismisses the notice", () => {
+test("Skip photo asks to confirm first; confirming dismisses the notice", () => {
   const run = setup();
-  run("ACTIONS.dismissSendNotice()");
+  run("ACTIONS.askSkipPhoto()");
+  assert.equal(run("sendNoticeSeen()"), false, "not dismissed yet");
+  assert.match(run("homeScreen()"), /Skip the photo\?/);
+  run("ACTIONS.confirmSkipPhoto()");
   assert.equal(run("sendNoticeSeen()"), true);
   assert.ok(!run("homeScreen()").includes("Take photo"));
 });
