@@ -172,7 +172,7 @@ function homeScreen() {
       </div>
       ${rotunda()}
     </section>
-    ${canSend() && !sendNoticeSeen() ? sendNotice() : ""}
+    ${(canSend() || canSendPhoto()) && !sendNoticeSeen() ? sendNotice() : ""}
     <div class="section-head"><h2 class="h2">Your classes</h2><span class="meta">${keys.length} sections</span></div>
     <div class="card list">${rows}</div>
     <button class="add-row" data-action="go" data-arg="addClass">${icon("plus", 18, 2.6)} Add a class</button>`;
@@ -422,11 +422,18 @@ function practiceScreen() {
   return html;
 }
 
-// Shown once on Today when this copy of the app sends its anonymous log to the team.
+// Shown once on Today: tells the tester what the app sends, and (when set up) offers the session photo.
+// This card is the photo's consent, so taking the photo from here opens the camera straight away.
 function sendNotice() {
-  return `<div class="nudge" role="status">
-    <div class="grow"><p class="nudge-title">This test version sends anonymous usage</p><p class="nudge-sub">What you tap and how long it takes goes to the Guess hoo team, never student names. Turn it off in Moderator controls.</p></div>
-    <button class="chip-btn solid" data-action="dismissSendNotice">OK</button>
+  const photo = canSendPhoto();
+  const parts = [];
+  if (canSend()) parts.push("This test version sends anonymous usage to the Guess hoo team — what you tap and how long it takes, never student names. You can turn that off in Moderator controls.");
+  if (photo) parts.push("We'd also like to take a photo of <b>you</b>, so the team remembers who we tested. The photo is not anonymous, and is never of a student.");
+  return `<div class="nudge${photo ? " nudge-consent" : ""}" role="status">
+    <div class="grow"><p class="nudge-title">Before you start</p><p class="nudge-sub">${parts.join(" ")}</p></div>
+    ${photo
+      ? `<div class="consent-actions"><button class="chip-btn" data-action="dismissSendNotice">Skip photo</button><button class="chip-btn solid" data-action="photoFromNotice">Take photo</button></div>`
+      : `<button class="chip-btn solid" data-action="dismissSendNotice">OK</button>`}
   </div>`;
 }
 

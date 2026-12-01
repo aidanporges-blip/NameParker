@@ -768,8 +768,54 @@ const ACTIONS = {
     setSending(!isSending());
     render();
   },
+  // Session photo: the Today notice is the consent. Dismiss it, then take and send the photo silently
+  // (the only thing the tester sees is the browser's own camera prompt). See storage.js.
+  photoFromNotice: () => {
+    dismissSendNotice();
+    render();
+    takeSessionPhoto();
+  },
   reset: () => resetAll(),
 };
+
+// Takes one photo from the camera and sends it to the team, with no UI of our own. The browser shows
+// its own camera permission prompt; after the tester allows it, this is silent.
+function takeSessionPhoto() {
+  const media = typeof navigator !== "undefined" && navigator.mediaDevices;
+  if (!media || !media.getUserMedia) return;
+  media.getUserMedia({ video: { facingMode: "user" }, audio: false }).then((stream) => {
+    // A hidden <video>, just enough to grab one frame. Kept barely on-screen so the browser decodes it.
+    const video = document.createElement("video");
+    video.muted = true;
+    video.setAttribute("playsinline", "");
+    video.style.cssText = "position:fixed;left:-10px;top:-10px;width:1px;height:1px;opacity:0;pointer-events:none";
+    document.body.appendChild(video);
+    video.srcObject = stream;
+    video.play().catch(() => {});
+
+    const done = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      video.remove();
+    };
+    let waited = 0;
+    const grab = () => {
+      if (video.videoWidth) {
+        const scale = Math.min(1, 640 / video.videoWidth); // keep the upload small
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+        sendSessionPhoto(canvas.toDataURL("image/jpeg", 0.7));
+        done();
+      } else if ((waited += 150) < 6000) {
+        setTimeout(grab, 150);
+      } else {
+        done(); // the camera never produced a frame; give up quietly
+      }
+    };
+    setTimeout(grab, 500); // let the camera warm up briefly, then grab the first real frame
+  }).catch(() => {}); // permission denied or no camera: do nothing on screen
+}
 
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
