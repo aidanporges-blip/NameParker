@@ -268,12 +268,3 @@ p,h1,h2,h3{margin:0}
 .mod-note.warn{margin:0 0 8px;color:var(--red-deep);line-height:1.4}
 .mod-toggle.warn{color:var(--red-deep);border-color:#F4CDD0;background:var(--red-soft)}
 .mod-log{padding:9px 4px;white-space:nowrap;font-size:12px}
-/* Session photo overlay: fixed over the whole phone, above the moderator panel. */
-.photo-overlay{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,33,61,.55)}
-.photo-card{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:360px;box-shadow:var(--shadow);font-family:var(--font)}
-.photo-title{margin:0 0 8px;font-size:19px;font-weight:800;color:var(--ink)}
-.photo-text{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--muted)}
-.photo-view{display:block;width:100%;aspect-ratio:3/4;max-height:52vh;object-fit:cover;border-radius:12px;background:#000;margin-bottom:14px}
-video.photo-view{transform:scaleX(-1)} /* mirror the live view like a selfie; the saved photo is not mirrored */
-.photo-row{display:flex;gap:10px}
-.photo-row .btn{font-size:16px;padding:13px 14px}

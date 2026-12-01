@@ -1,6 +1,6 @@
-/* Unit test: the session photo (storage.js + the consent flow in app.js/views.js).
-   The camera itself needs a browser, so these test the gating, the send, and the consent UI, with a fake fetch.
-   Nothing really leaves the machine, and no camera is opened. */
+/* Unit test: the session photo (storage.js + the consent notice in views.js / app.js).
+   The camera itself needs a browser, so these test the gating, the send, the consent notice, and that
+   taking a photo has no UI of its own. A fake fetch stands in for the network; no camera is opened. */
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -59,10 +59,10 @@ test("the photo is offered in the Today consent notice, not in Moderator control
   const on = setup();
   assert.match(on("homeScreen()"), /Take photo/);
   on("state.modOpen = true");
-  assert.ok(!on("moderatorPanel()").includes("Take session photo"), "no longer in Moderator controls");
+  assert.ok(!on("moderatorPanel()").toLowerCase().includes("photo"), "no photo controls in Moderator controls");
 });
 
-test("the consent notice explains the photo and names the limit before any camera opens", () => {
+test("the consent notice explains the photo and names the limit", () => {
   const run = setup();
   const html = run("homeScreen()");
   assert.match(html, /take a photo of/);
@@ -71,34 +71,19 @@ test("the consent notice explains the photo and names the limit before any camer
   assert.equal(run("__fetches.length"), 0, "nothing sent from the notice");
 });
 
-test("Take photo opens the camera and dismisses the notice; Skip just dismisses", () => {
-  const take = setup();
-  take("ACTIONS.photoFromNotice()");
-  assert.ok(take("state.photo") !== null, "the photo flow started");
-  assert.equal(take("sendNoticeSeen()"), true);
-  assert.ok(!take("homeScreen()").includes("Take photo"), "the notice is gone");
-
-  const skip = setup();
-  skip("ACTIONS.dismissSendNotice()");
-  assert.equal(skip("sendNoticeSeen()"), true);
-  assert.ok(!skip("homeScreen()").includes("Take photo"));
-});
-
-test("capture does nothing without a live camera frame", () => {
+test("Take photo dismisses the notice and shows no dialog of our own", () => {
   const run = setup();
-  run("state.photo = { step: 'camera' }");
-  run("capturePhoto()"); // fake page has no <video> with a frame
-  assert.equal(run("state.photo.step"), "camera");
+  run("ACTIONS.photoFromNotice()"); // no camera in Node, so this dismisses the notice and returns quietly
+  assert.equal(run("sendNoticeSeen()"), true);
+  assert.ok(!run("homeScreen()").includes("Take photo"), "the notice is gone");
   assert.equal(run("__fetches.length"), 0);
+  assert.equal(run("typeof photoOverlay"), "undefined", "no overlay in the app");
+  assert.equal(run("typeof takeSessionPhoto"), "function");
 });
 
-test("there is no preview or Send step; the photo sends itself", () => {
+test("Skip photo just dismisses the notice", () => {
   const run = setup();
-  assert.equal(run("typeof ACTIONS.photoUpload"), "undefined", "no manual send action");
-  run(`state.photo = { step: "sending" }`);
-  assert.match(run("photoOverlay()"), /sending the photo/i);
-  run(`state.photo = { step: "done", message: "Photo sent." }`);
-  const done = run("photoOverlay()");
-  assert.match(done, /Photo sent\./);
-  assert.ok(!done.includes("Send to team"));
+  run("ACTIONS.dismissSendNotice()");
+  assert.equal(run("sendNoticeSeen()"), true);
+  assert.ok(!run("homeScreen()").includes("Take photo"));
 });

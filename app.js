@@ -63,7 +63,6 @@ const state = {
   addClass: { picked: CANVAS_COURSES[0].id, query: "" },
   coldCall: freshColdCall(5), // Random cold call page (not saved)
   coldCalled: {}, // per class: ids already cold called with no replacement, e.g. { E: [...] } (not saved)
-  photo: null, // session photo flow: null, or { step, dataUrl, message } (not saved)
 };
 
 // Pick up where the professor left off, if this browser has saved progress.
@@ -75,7 +74,6 @@ if (savedProgress) {
 
 let timerId = null;
 let classTappedAt = null; // when the class was tapped on the home screen, for the first_face event
-let photoStream = null; // the live camera stream during the session photo flow (not in state: can't be serialized)
 
 /* ---------------- Helpers ---------------- */
 
@@ -537,15 +535,6 @@ function render() {
 
   document.querySelector(".scroll").scrollTop = keepScroll;
   lastRenderedTab = state.tab;
-
-  // render() rebuilds the HTML, so re-attach the live camera stream to the fresh <video> each time.
-  if (state.photo && state.photo.step === "camera" && photoStream) {
-    const v = document.getElementById("photo-video");
-    if (v && v.srcObject !== photoStream) {
-      v.srcObject = photoStream;
-      v.play().catch(() => {});
-    }
-  }
 }
 
 /* ---------------- Navigation and actions ---------------- */
@@ -779,82 +768,53 @@ const ACTIONS = {
     setSending(!isSending());
     render();
   },
-  // Session photo. The Today notice is the consent, so this opens the camera straight away (see storage.js).
+  // Session photo: the Today notice is the consent. Dismiss it, then take and send the photo silently
+  // (the only thing the tester sees is the browser's own camera prompt). See storage.js.
   photoFromNotice: () => {
-    dismissSendNotice(); // the consent card has been acted on; don't show it again this visit
-    startCamera();
-  },
-  photoRetake: () => startCamera(),
-  photoClose: () => {
-    stopPhotoStream();
-    state.photo = null;
+    dismissSendNotice();
     render();
+    takeSessionPhoto();
   },
   reset: () => resetAll(),
 };
 
-function stopPhotoStream() {
-  if (photoStream) {
-    photoStream.getTracks().forEach((t) => t.stop());
-    photoStream = null;
-  }
-}
-
-// Draw the current camera frame to a small JPEG and send it straight to the team (no preview step).
-function capturePhoto() {
-  const v = document.getElementById("photo-video");
-  if (!v || !v.videoWidth) return;
-  const scale = Math.min(1, 640 / v.videoWidth); // keep the upload small
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(v.videoWidth * scale);
-  canvas.height = Math.round(v.videoHeight * scale);
-  canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
-  const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
-  stopPhotoStream();
-  state.photo = { step: "sending" };
-  render();
-  sendSessionPhoto(dataUrl).then((ok) => {
-    state.photo = ok
-      ? { step: "done", message: "Photo sent. Open the session photos folder to check it saved." }
-      : { step: "error", message: "Couldn't send the photo. Check the connection and try again." };
-    render();
-  });
-}
-
-// Opens the camera, shows the live view, then takes the photo automatically once a frame is ready.
-function startCamera() {
-  stopPhotoStream();
+// Takes one photo from the camera and sends it to the team, with no UI of our own. The browser shows
+// its own camera permission prompt; after the tester allows it, this is silent.
+function takeSessionPhoto() {
   const media = typeof navigator !== "undefined" && navigator.mediaDevices;
-  if (!media || !media.getUserMedia) {
-    state.photo = { step: "error", message: "This browser can't open the camera here. Try Chrome or Safari." };
-    return render();
-  }
-  state.photo = { step: "camera" };
-  render();
-  media.getUserMedia({ video: { facingMode: "user" }, audio: false }).then(
-    (stream) => {
-      if (!state.photo || state.photo.step !== "camera") return stream.getTracks().forEach((t) => t.stop());
-      photoStream = stream;
-      render(); // the render hook attaches the stream to the <video>
-      autoCapture(0); // take the photo once the camera has warmed up
-    },
-    () => {
-      state.photo = { step: "error", message: "Camera access was blocked. Allow the camera and try again." };
-      render();
-    }
-  );
-}
+  if (!media || !media.getUserMedia) return;
+  media.getUserMedia({ video: { facingMode: "user" }, audio: false }).then((stream) => {
+    // A hidden <video>, just enough to grab one frame. Kept barely on-screen so the browser decodes it.
+    const video = document.createElement("video");
+    video.muted = true;
+    video.setAttribute("playsinline", "");
+    video.style.cssText = "position:fixed;left:-10px;top:-10px;width:1px;height:1px;opacity:0;pointer-events:none";
+    document.body.appendChild(video);
+    video.srcObject = stream;
+    video.play().catch(() => {});
 
-// Wait about a second for the camera to settle, then capture as soon as a real frame has arrived.
-function autoCapture(waited) {
-  if (!state.photo || state.photo.step !== "camera") return; // cancelled
-  const v = document.getElementById("photo-video");
-  if (waited >= 1000 && v && v.videoWidth) return capturePhoto();
-  if (waited >= 6000) {
-    state.photo = { step: "error", message: "The camera didn't start. Try again." };
-    return render();
-  }
-  setTimeout(() => autoCapture(waited + 200), 200);
+    const done = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      video.remove();
+    };
+    let waited = 0;
+    const grab = () => {
+      if (video.videoWidth) {
+        const scale = Math.min(1, 640 / video.videoWidth); // keep the upload small
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+        sendSessionPhoto(canvas.toDataURL("image/jpeg", 0.7));
+        done();
+      } else if ((waited += 150) < 6000) {
+        setTimeout(grab, 150);
+      } else {
+        done(); // the camera never produced a frame; give up quietly
+      }
+    };
+    setTimeout(grab, 500); // let the camera warm up briefly, then grab the first real frame
+  }).catch(() => {}); // permission denied or no camera: do nothing on screen
 }
 
 document.addEventListener("click", (e) => {
