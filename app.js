@@ -784,19 +784,6 @@ const ACTIONS = {
     dismissSendNotice(); // the consent card has been acted on; don't show it again this visit
     startCamera();
   },
-  photoCapture: () => {
-    const v = document.getElementById("photo-video");
-    if (!v || !v.videoWidth) return;
-    const scale = Math.min(1, 640 / v.videoWidth); // keep the upload small
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(v.videoWidth * scale);
-    canvas.height = Math.round(v.videoHeight * scale);
-    canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
-    stopPhotoStream();
-    state.photo = { step: "preview", dataUrl };
-    render();
-  },
   photoRetake: () => startCamera(),
   photoUpload: () => {
     const dataUrl = state.photo && state.photo.dataUrl;
@@ -825,7 +812,22 @@ function stopPhotoStream() {
   }
 }
 
-// Opens the camera and shows the live view. The browser asks the moderator for camera access here.
+// Draw the current camera frame to a small JPEG and move to the preview.
+function capturePhoto() {
+  const v = document.getElementById("photo-video");
+  if (!v || !v.videoWidth) return;
+  const scale = Math.min(1, 640 / v.videoWidth); // keep the upload small
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(v.videoWidth * scale);
+  canvas.height = Math.round(v.videoHeight * scale);
+  canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+  stopPhotoStream();
+  state.photo = { step: "preview", dataUrl };
+  render();
+}
+
+// Opens the camera, shows the live view, then takes the photo automatically once a frame is ready.
 function startCamera() {
   stopPhotoStream();
   const media = typeof navigator !== "undefined" && navigator.mediaDevices;
@@ -840,12 +842,25 @@ function startCamera() {
       if (!state.photo || state.photo.step !== "camera") return stream.getTracks().forEach((t) => t.stop());
       photoStream = stream;
       render(); // the render hook attaches the stream to the <video>
+      autoCapture(0); // take the photo once the camera has warmed up
     },
     () => {
       state.photo = { step: "error", message: "Camera access was blocked. Allow the camera and try again." };
       render();
     }
   );
+}
+
+// Wait about a second for the camera to settle, then capture as soon as a real frame has arrived.
+function autoCapture(waited) {
+  if (!state.photo || state.photo.step !== "camera") return; // cancelled
+  const v = document.getElementById("photo-video");
+  if (waited >= 1000 && v && v.videoWidth) return capturePhoto();
+  if (waited >= 6000) {
+    state.photo = { step: "error", message: "The camera didn't start. Try again." };
+    return render();
+  }
+  setTimeout(() => autoCapture(waited + 200), 200);
 }
 
 document.addEventListener("click", (e) => {

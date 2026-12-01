@@ -637,9 +637,9 @@ function photoOverlay() {
   const p = state.photo;
   let inner;
   if (p.step === "camera") {
-    inner = `<p class="photo-text">Allow camera access when the browser asks, then line up your face.</p>
+    inner = `<p class="photo-text">Allow the camera, then look at the screen. Your photo is taken automatically.</p>
       <video id="photo-video" class="photo-view" autoplay playsinline muted></video>
-      <div class="photo-row"><button class="btn btn-secondary" data-action="photoClose">Cancel</button><button class="btn btn-primary" data-action="photoCapture">Capture</button></div>`;
+      <div class="photo-row"><button class="btn btn-secondary" data-action="photoClose">Cancel</button></div>`;
   } else if (p.step === "preview") {
     inner = `<img class="photo-view" src="${p.dataUrl}" alt="Photo you just took">
       <div class="photo-row"><button class="btn btn-secondary" data-action="photoRetake">Retake</button><button class="btn btn-primary" data-action="photoUpload">Send to team</button></div>`;

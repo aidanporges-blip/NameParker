@@ -87,7 +87,7 @@ test("Take photo opens the camera and dismisses the notice; Skip just dismisses"
 test("capture does nothing without a live camera frame", () => {
   const run = setup();
   run("state.photo = { step: 'camera' }");
-  run("ACTIONS.photoCapture()"); // fake page has no <video> with a frame
+  run("capturePhoto()"); // fake page has no <video> with a frame
   assert.equal(run("state.photo.step"), "camera");
   assert.equal(run("__fetches.length"), 0);
 });
