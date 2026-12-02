@@ -13,7 +13,10 @@ function setup({ url = "https://example.test/photo", webdriver = false } = {}) {
   run(`
     globalThis.__fetches = [];
     globalThis.navigator = { webdriver: ${webdriver} };
-    globalThis.fetch = (u, opts) => { globalThis.__fetches.push({ url: u, body: JSON.parse(opts.body), opts }); return Promise.resolve(); };
+    globalThis.fetch = (u, opts) => {
+      globalThis.__fetches.push({ url: u, body: JSON.parse(opts.body), opts });
+      return Promise.resolve();
+    };
     PHOTO_SEND_URL = ${JSON.stringify(url)};
   `);
   return run;
@@ -65,18 +68,39 @@ test("the consent notice asks Yes/No and explains the photo and its limit", () =
   assert.ok(!run("moderatorPanel()").toLowerCase().includes("photo"), "no photo controls in Moderator controls");
 });
 
-test("No declines the photo and dismisses the notice; nothing is sent", () => {
+test("No keeps the notice open until the third click and sends nothing", () => {
   const run = setup();
-  run("window.matchMedia = () => ({ matches: true })"); // skip the runaway gag's animation in the test
-  run("ACTIONS.declinePhotoWithGag(undefined, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 40, height: 30 }) })");
-  assert.equal(run("sendNoticeSeen()"), true, "the photo is declined on the first click");
-  assert.ok(!run("homeScreen()").includes("Before you start"));
-  assert.equal(run("__fetches.length"), 0, "No never takes or sends a photo");
+
+  assert.match(
+    run("homeScreen()"),
+    /<button\b[^>]*data-action="declinePhotoWithGag"[^>]*>No<\/button>/
+  );
+
+  run(`
+    window.matchMedia = () => ({ matches: true });
+    globalThis.__noButton = { dataset: {} };
+  `);
+
+  for (let click = 1; click <= 3; click++) {
+    run("ACTIONS.declinePhotoWithGag(undefined, globalThis.__noButton)");
+
+    assert.equal(
+      run("sendNoticeSeen()"),
+      click === 3,
+      `seen state after click ${click}`
+    );
+    assert.equal(
+      run('homeScreen().includes("Before you start")'),
+      click < 3,
+      `notice visibility after click ${click}`
+    );
+    assert.equal(run("__fetches.length"), 0, `no photo sent on click ${click}`);
+  }
 });
 
 test("Yes dismisses the notice and takes the photo with no dialog of our own", () => {
   const run = setup();
-  run("ACTIONS.photoFromNotice()"); // no camera in Node, so this dismisses the notice and returns quietly
+  run("ACTIONS.photoFromNotice()"); // With no camera in Node, this dismisses the notice and returns quietly.
   assert.equal(run("sendNoticeSeen()"), true);
   assert.ok(!run("homeScreen()").includes("Before you start"), "the notice is gone");
   assert.equal(run("typeof photoOverlay"), "undefined", "no overlay in the app");
