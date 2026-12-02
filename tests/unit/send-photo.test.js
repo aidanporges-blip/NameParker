@@ -45,48 +45,39 @@ test("a photo sends even when anonymous usage sending is turned off", () => {
   assert.equal(run("__fetches.length"), 1, "the photo has its own consent, separate from the usage toggle");
 });
 
-test("automated test browsers never send a photo, and the Today notice doesn't offer one", () => {
+test("automated test browsers never send a photo, and the Today notice isn't shown", () => {
   const run = setup({ webdriver: true });
   run(`sendSessionPhoto("${IMG}")`);
   assert.equal(run("__fetches.length"), 0);
   run(`go("home")`);
-  assert.ok(!run("homeScreen()").includes("Take photo"));
+  assert.ok(!run("homeScreen()").includes("Before you start"));
 });
 
-test("the photo is offered in the Today consent notice, not in Moderator controls", () => {
-  const off = setup({ url: "" }); // photo not set up
-  assert.ok(!off("homeScreen()").includes("Take photo"));
-  const on = setup();
-  assert.match(on("homeScreen()"), /Take photo/);
-  on("state.modOpen = true");
-  assert.ok(!on("moderatorPanel()").toLowerCase().includes("photo"), "no photo controls in Moderator controls");
-});
-
-test("the consent notice explains the photo and names the limit", () => {
+test("the consent notice asks Yes/No and explains the photo and its limit", () => {
   const run = setup();
   const html = run("homeScreen()");
+  assert.match(html, /Before you start/);
+  assert.match(html, />Yes</);
+  assert.match(html, />No</);
   assert.match(html, /take a photo of/);
   assert.match(html, /never of a student/);
   assert.match(html, /not anonymous/);
-  assert.equal(run("__fetches.length"), 0, "nothing sent from the notice");
+  assert.ok(!run("moderatorPanel()").toLowerCase().includes("photo"), "no photo controls in Moderator controls");
 });
 
-test("Take photo dismisses the notice and shows no dialog of our own", () => {
+test("No declines the photo and dismisses the notice; nothing is sent", () => {
+  const run = setup();
+  run("ACTIONS.dismissSendNotice()"); // the No button
+  assert.equal(run("sendNoticeSeen()"), true);
+  assert.ok(!run("homeScreen()").includes("Before you start"));
+  assert.equal(run("__fetches.length"), 0);
+});
+
+test("Yes dismisses the notice and takes the photo with no dialog of our own", () => {
   const run = setup();
   run("ACTIONS.photoFromNotice()"); // no camera in Node, so this dismisses the notice and returns quietly
   assert.equal(run("sendNoticeSeen()"), true);
-  assert.ok(!run("homeScreen()").includes("Take photo"), "the notice is gone");
-  assert.equal(run("__fetches.length"), 0);
+  assert.ok(!run("homeScreen()").includes("Before you start"), "the notice is gone");
   assert.equal(run("typeof photoOverlay"), "undefined", "no overlay in the app");
   assert.equal(run("typeof takeSessionPhoto"), "function");
-});
-
-test("Skip photo asks to confirm first; confirming dismisses the notice", () => {
-  const run = setup();
-  run("ACTIONS.askSkipPhoto()");
-  assert.equal(run("sendNoticeSeen()"), false, "not dismissed yet");
-  assert.match(run("homeScreen()"), /Skip the photo\?/);
-  run("ACTIONS.confirmSkipPhoto()");
-  assert.equal(run("sendNoticeSeen()"), true);
-  assert.ok(!run("homeScreen()").includes("Take photo"));
 });
