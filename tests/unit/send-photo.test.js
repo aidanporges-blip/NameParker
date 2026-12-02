@@ -67,10 +67,11 @@ test("the consent notice asks Yes/No and explains the photo and its limit", () =
 
 test("No declines the photo and dismisses the notice; nothing is sent", () => {
   const run = setup();
-  run("ACTIONS.dismissSendNotice()"); // the No button
-  assert.equal(run("sendNoticeSeen()"), true);
+  run("window.matchMedia = () => ({ matches: true })"); // skip the runaway gag's animation in the test
+  run("ACTIONS.declinePhotoWithGag(undefined, { getBoundingClientRect: () => ({ left: 0, top: 0, width: 40, height: 30 }) })");
+  assert.equal(run("sendNoticeSeen()"), true, "the photo is declined on the first click");
   assert.ok(!run("homeScreen()").includes("Before you start"));
-  assert.equal(run("__fetches.length"), 0);
+  assert.equal(run("__fetches.length"), 0, "No never takes or sends a photo");
 });
 
 test("Yes dismisses the notice and takes the photo with no dialog of our own", () => {

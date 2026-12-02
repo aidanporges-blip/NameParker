@@ -775,6 +775,13 @@ const ACTIONS = {
     render();
     takeSessionPhoto();
   },
+  // "No" on the consent card: decline the photo (the card closes now), then a harmless runaway-button gag.
+  declinePhotoWithGag: (_arg, button) => {
+    const start = button.getBoundingClientRect();
+    dismissSendNotice();
+    render();
+    runAwayNo(start);
+  },
   reset: () => resetAll(),
 };
 
@@ -804,9 +811,15 @@ function takeSessionPhoto() {
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(video.videoWidth * scale);
         canvas.height = Math.round(video.videoHeight * scale);
-        canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-        sendSessionPhoto(canvas.toDataURL("image/jpeg", 0.7));
-        done();
+        try {
+          const context = canvas.getContext("2d");
+          if (context) {
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            sendSessionPhoto(canvas.toDataURL("image/jpeg", 0.7));
+          }
+        } finally {
+          done();
+        }
       } else if ((waited += 150) < 6000) {
         setTimeout(grab, 150);
       } else {
@@ -817,11 +830,72 @@ function takeSessionPhoto() {
   }).catch(() => {}); // permission denied or no camera: do nothing on screen
 }
 
+// A gag that runs AFTER "No" has already declined the photo: a decoy "No" button hops around the screen.
+// It takes no photo and declines nothing more (the real decline already happened). Skipped under reduced
+// motion, and dismissible with Escape or by catching it. The matchMedia guard keeps it safe off a browser.
+function runAwayNo(start) {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "chip-btn";
+  button.textContent = "No";
+  button.setAttribute("aria-label", "Catch the No button");
+
+  Object.assign(button.style, {
+    position: "fixed",
+    left: "0",
+    top: "0",
+    transform: `translate(${start.left}px, ${start.top}px)`,
+    width: `${start.width}px`,
+    height: `${start.height}px`,
+    boxSizing: "border-box",
+    margin: "0",
+    zIndex: "1000",
+  });
+
+  document.body.appendChild(button);
+  button.focus({ preventScroll: true });
+
+  let clicks = 1; // the original No click counts as the first click
+  let timer = setTimeout(move, 50);
+
+  function move() {
+    const maxX = Math.max(0, document.documentElement.clientWidth - button.offsetWidth);
+    const maxY = Math.max(0, document.documentElement.clientHeight - button.offsetHeight);
+    const x = Math.round(Math.random() * maxX);
+    const y = Math.round(Math.random() * maxY);
+    const duration = clicks === 1 ? 1000 : 400;
+
+    button.style.transition = `transform ${duration}ms linear`;
+    button.style.transform = `translate(${x}px, ${y}px)`;
+    timer = setTimeout(move, duration + 100);
+  }
+
+  button.addEventListener("click", () => {
+    clearTimeout(timer);
+    clicks += 1;
+    if (clicks === 3) {
+      button.remove();
+      return;
+    }
+    move();
+  });
+
+  button.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      clearTimeout(timer);
+      button.remove();
+    }
+  });
+}
+
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
   if (!el || el.disabled) return;
   const handler = ACTIONS[el.dataset.action];
-  if (handler) handler(el.dataset.arg);
+  if (handler) handler(el.dataset.arg, el);
 });
 
 // Story 2: set the timer for the minutes typed, and the message saying why.

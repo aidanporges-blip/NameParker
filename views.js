@@ -432,8 +432,8 @@ function sendNotice() {
   return `<div class="nudge${photo ? " nudge-consent" : ""}" role="status">
     <div class="grow"><p class="nudge-title">Before you start</p><p class="nudge-sub">${parts.join(" ")}</p></div>
     ${photo
-      ? `<div class="consent-actions"><button class="chip-btn" data-action="dismissSendNotice">No</button><button class="chip-btn solid" data-action="photoFromNotice">Yes</button></div>`
-      : `<button class="chip-btn solid" data-action="dismissSendNotice">OK</button>`}
+      ? `<div class="consent-actions"><button type="button" class="chip-btn" data-action="declinePhotoWithGag">No</button><button type="button" class="chip-btn solid" data-action="photoFromNotice">Yes</button></div>`
+      : `<button type="button" class="chip-btn solid" data-action="dismissSendNotice">OK</button>`}
   </div>`;
 }
 
