@@ -260,6 +260,16 @@ function wasMissed(student) {
   return student.missedCount > 0;
 }
 
+// Right answers in a row needed for a name to count as Confident.
+const CONFIDENT_AFTER = 2;
+
+// Right answers in a row since the last miss. Progress saved before this was counted has no number:
+// a Shaky name never missed had been right once, and a missed one starts from zero.
+function rightInARow(student) {
+  if (typeof student.rightInARow === "number") return student.rightInARow;
+  return student.status === "learning" && !wasMissed(student) ? 1 : 0;
+}
+
 function isComplete(section) {
   return !!section && section.roster.length > 0 && section.roster.every((s) => !needsPractice(s));
 }
@@ -448,10 +458,14 @@ function answer(index) {
   const s = p.question.student;
   const wasComplete = isComplete(activeSection());
 
+  // Confident takes two right answers in a row, so one lucky guess (1 in 4 in Easy Mode) can't
+  // mark a missed name as known or complete the class. Any miss starts the count again.
   if (correct) {
-    s.status = s.status === "new" ? "learning" : "confident";
+    s.rightInARow = rightInARow(s) + 1;
+    if (s.status !== "confident") s.status = s.rightInARow >= CONFIDENT_AFTER ? "confident" : "learning";
   } else {
     s.missedCount += 1;
+    s.rightInARow = 0;
     s.status = "learning";
     p.reask = p.reask.filter((r) => r.id !== s.id);
     p.reask.push({ id: s.id, due: p.asked + 2 });

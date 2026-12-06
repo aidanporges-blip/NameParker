@@ -34,8 +34,8 @@ Most early product bets miss, so each one has a line in the sand, set before tes
 **Terms:** *concierge* means a team member does the onboarding by hand. *Wizard of Oz* means a person does, behind the scenes, what the software would do, so the idea can be tested before it is built. *OEC* (overall evaluation criterion) is the one ratio that says whether a story is working. *Line in the sand* is the result we commit to before testing.
 
 **Why an app, and not something cheaper.** The cheap alternatives are the LMS photo roster, paper or Quizlet flashcards, and memory. None of them can do the three things the hypotheses depend on:
-- **Practice the names most at risk first**: missed names come back within two questions, and Sure students drop out of the set.
-- **Know when you are done**: per-class coverage ("5 of 6 Sure", "Class complete").
+- **Practice the names most at risk first**: missed names come back within two questions, and Confident students drop out of the set.
+- **Know when you are done**: per-class coverage ("5 of 6 names confident", "Class complete").
 - **Fit the time you have**: a 1-, 5- or 10-minute round chosen from "I have 4 minutes".
 
 Those only work if the tool records each answer, which is why a working app is the vehicle. Where something cheaper can answer the question, we use it first: the coach hypothesis is tested with a Wizard-of-Oz concierge (a person sending messages) before anything is built.
@@ -69,7 +69,7 @@ Full stories with Given-When-Then scenarios, including non-happy paths, are in [
 | A clear sign when I know every name | Instructors who end practice on that class within 30 seconds of "Class complete" / instructors reaching 100% | PR #1, #6 |
 | Random cold call in class | Professors who generate a cold-call list in a week / active professors | PR #8 |
 
-Every OEC above is something we can see: in the exported session log (round starts and ends, answers with their timing, the section), or by a moderator watching a session (which section the professor meant, whether they can say who is still shaky). Each key story has a happy-path scenario and at least one "goes wrong" scenario in `stories.md` (for example: under a minute before class, the only shaky student missed, 199 of 200 Sure, everyone already cold called). Scenarios that are not built yet are marked there. The story statements describe the need, not a solution; the coach story is tested by hand first (A1, hypothesis 2).
+Every OEC above is something we can see: in the exported session log (round starts and ends, answers with their timing, the section), or by a moderator watching a session (which section the professor meant, whether they can say who is still shaky). Each key story has a happy-path scenario and at least one "goes wrong" scenario in `stories.md` (for example: under a minute before class, the only shaky student missed, 199 of 200 Confident, everyone already cold called). Scenarios that are not built yet are marked there. The story statements describe the need, not a solution; the coach story is tested by hand first (A1, hypothesis 2).
 
 ### A4. Testing with users
 
@@ -82,7 +82,7 @@ Every OEC above is something we can see: in the exported session log (round star
 | Observation | Change |
 |---|---|
 | The "often missed" filter reset to "All names" whenever a tester switched sections, which confused them. | The filter now stays as the user left it (saved on the device). |
-| There was no end to a session; testers kept going with no sense of done. | A 1-, 5- or 10-minute timer with a recap: score, names that went from Shaky to Sure, and who is still Shaky. |
+| There was no end to a session; testers kept going with no sense of done. | A 1-, 5- or 10-minute timer with a recap: score, names that went from Shaky to Confident, and who is still Shaky. |
 | Nobody wanted to type a full name on a phone while walking. | Hard Mode rebuilt: pick between the right pronunciation and a common mistake, no typing. Not yet retested with users. |
 | After a miss, the first thing testers wanted was to hear the name. | "Hear how to say it" after answering in Hard Mode, and a speaker button on every roster row, read the name aloud. |
 | The practice screen was a stack of boxes, pushing Next off screen mid-answer. | Trimmed so the question, answers and Next fit on one phone screen, with navigation hidden during practice. |
@@ -116,12 +116,11 @@ All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `ind
 **Context:** a phone, one hand, a few minutes, half-attention, often in a hallway. The UIs are built for a 375-pixel-wide screen: big tap targets, the practice question and buttons fit on one screen without scrolling, and navigation is hidden during practice so a stray tap can't end the round.
 
 **Key UIs:**
-1. **Home (Today):** classes with coverage; finished classes marked Complete with a green check.
-2. **Class:** Practice these names, View progress, Random cold call, and the roster with Sure / Shaky / New.
+1. **Home (Today):** classes with coverage; finished classes marked Complete with a green check, and classes behind pace marked "Behind pace".
+2. **Class:** a progress summary ("3 of 12 names confident", the week and the pace), Practice these names, Random cold call, and the roster as one list, most missed first, each name with "Missed 5×", "Shaky · 1 right", "Not practiced" or "Confident". Tapping a name pops up a card with the face, name, phonetic spelling and "Hear it out loud". (This replaced a separate Progress page and a tab bar; see D1.)
 3. **Practice setup:** all names or often missed; Easy or Hard Mode; "Minutes until class" (Fit my time) or Untimed / 1 / 5 / 10.
 4. **Practice:** face (initials in the prototype), four names or two pronunciations, instant feedback, the timer, and the "Class complete!" card.
-5. **Progress:** pace for the week, coverage ring, names that need practice.
-6. **Random cold call:** no replacement or replacement, how many, and a spinning wheel that picks one name per spin.
+5. **Random cold call:** no replacement or replacement, how many, and a spinning wheel that picks one name per spin.
 
 **Comparables, affordance by affordance:**
 
@@ -129,7 +128,7 @@ All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `ind
 |---|---|---|---|---|
 | Start practicing fast | Pick a set, then a mode | One big "Start" button | Open a deck, tap Study Now | Class → Practice these names → Start |
 | Short, bounded sessions | Untimed by default | Short lessons | A daily card limit, not a time limit | 1/5/10-minute rounds, or fit to "I have 4 minutes" |
-| Focus on weak items | "Learn" mode repeats misses | Reviews weak words | Spaced repetition: a missed card comes back within minutes, a known one days later | Missed names return within two questions; Sure students drop out |
+| Focus on weak items | "Learn" mode repeats misses | Reviews weak words | Spaced repetition: a missed card comes back within minutes, a known one days later | Missed names return within two questions; Confident students drop out |
 | Immediate feedback | Right/wrong per card | Right/wrong with sound | You flip the card and grade yourself | Right/wrong with the correct name and its pronunciation |
 | Progress you can read | Mastery per set | Streaks and XP | Cards due and review statistics | Coverage per class, pace by week, a clear Complete |
 | What to take | Practice modes, visible progress | One obvious next action, fast feedback | Spacing reviews by how well each item is known | All of these |
@@ -143,29 +142,44 @@ Anki replaced Google Calendar as the third comparable: Calendar shared only one 
 | Entity | Fields | Relationships | Stored? |
 |---|---|---|---|
 | **Section** (a class) | `label` ("Section D: Research Seminar"), `canvasSynced`, `lastSync`, optional `courseId` for imported courses | **has many** Students (`roster`) | Yes |
-| **Student** | `id`, `first`, `last`, `fullName`, `pronunciation`, `mistakePronunciation`, `status` (new → learning → confident), `missedCount` | **belongs to** one Section | Yes |
+| **Student** | `id`, `first`, `last`, `fullName`, `pronunciation`, `mistakePronunciation`, `status` (new → learning → confident), `missedCount`, `rightInARow` (right answers since the last miss) | **belongs to** one Section | Yes |
 | **Canvas course** (fake) | `id`, `name`, `size`, `offset` | **creates** a Section and its Students when imported | No (built into `data.js`) |
 | **Practice round** | the current question and answer options, score, timer, the re-ask list, questions asked, whether it just completed the class | **is about** one Section | No (memory only) |
 | **Cold call list** | per Section: students already called with no replacement | **belongs to** one Section | No (memory only) |
 | **Settings** | active class, week, mode, timer length, names filter | | Yes |
 | **Log event** (session log) | `timestamp`, `event` (round_start, first_face, answer, class_complete, round_end, cold_call, error), `round`, `section`, and per event: `student_id`, `student_name`, `result`, `ms`, `reason`, `score`, `message`, `where` | **is about** one Section and, for answers, one Student; many events **make up** one Practice round | Yes (separately, under `guess-hoo-log-v1`) |
 
-Status words in the UI map to the stored values: New = `new`, Shaky = `learning`, Sure = `confident`.
+Status words in the UI map to the stored values: Not practiced (New) = `new`, Shaky = `learning`, Confident = `confident`. Until 6 December the UI called Confident "Sure"; testers found "names sure" vague.
 
 **How it's stored:** `storage.js` saves exactly these fields as one JSON entry in the browser's local storage, under `guess-hoo-progress-v1`: `sections`, `activeKey`, `week`, `mode`, `duration`, `namesFilter`. Everything else is rebuilt on load. Data stays on that device and that browser only. The session log is saved separately, under `guess-hoo-log-v1`: up to 5,000 timestamped events (round start, first face, answer, round end), which Reset all progress does not clear.
 
 ### B4. Big-hitter algorithms
 
 **1. Choosing the next student** (`chooseStudent`; epic story and story 4)
-- Main case: pick at random from students who aren't Sure yet.
+- Main case: pick at random from students who aren't Confident yet.
 - A missed student is put on a "re-ask" list, due two questions later. If someone is due, they come next.
-- Edge cases handled: only one Shaky student left (asked straight away, even if just missed); everyone Sure (picks from the whole class); "often missed only" rounds (only those students).
+- Edge cases handled: only one Shaky student left (asked straight away, even if just missed); everyone Confident (picks from the whole class); "often missed only" rounds (only those students).
 - Tested: `tests/story4.test.js` (500 rounds: a missed name comes back within two questions every time).
 
 **2. "Class complete"** (`isComplete`; the class-complete story)
-- Main case: complete when every student in the class is Sure.
-- Edge cases handled: 199 of 200 Sure is **not** complete (the rule checks the students directly; found in review on PR #1), and the coverage percentage rounds down, so it shows 99% rather than 100% (fixed after the course audit pointed out that the home and Progress screens could show 100% while the class wasn't complete); an empty class is never complete; a class that slips back stops showing Complete.
+- Main case: complete when every student in the class is Confident.
+- Edge cases handled: 199 of 200 Confident is **not** complete (the rule checks the students directly; found in review on PR #1), and the coverage percentage rounds down, so it shows 99% rather than 100% (fixed after the course audit pointed out that the home and Progress screens could show 100% while the class wasn't complete); an empty class is never complete; a class that slips back stops showing Complete.
 - Tested: `tests/unit/class-complete.test.js`, `tests/integration/class-complete.test.js`, `tests/system/class-complete.spec.js`.
+
+**3. When a name counts as Confident** (`answer` and `rightInARow`; drives Class complete and the "missed names later correct" OEC)
+- Main case: a name becomes Confident after **two right answers in a row**. Any miss makes it Shaky, adds one to its miss count, and starts the count again.
+
+| Before | Answer | After |
+|---|---|---|
+| New | right | Shaky, 1 right in a row |
+| Shaky, 1 right in a row | right | Confident |
+| Shaky, just missed (0 in a row) | right | Shaky, 1 right in a row: **not** Confident yet |
+| Any status | wrong | Shaky, 0 in a row, miss count +1 |
+
+- Why: a four-option Easy Mode question is right 25% of the time by guessing. Until 6 December a missed name became Confident after one right answer, so one lucky guess could take it out of rotation and complete the class. The course audit (B4) asked about this; the "previously missed names later correct" OEC and the recall hypothesis only mean something if Confident means the professor really knows the name.
+- Edge cases handled: progress saved before the count existed has no `rightInARow`, so a Shaky name never missed counts as right once and a missed one as zero; nobody's status changes on load. A Confident name answered right stays Confident. The roster shows a missed name that is halfway back as "Missed 5× · 1 right".
+- Not yet tested with users: whether two in a row is the right bar (versus three, or spacing the second answer across days).
+- Tested: `tests/unit/confident-rule.test.js` (each row of the table, a lucky guess not completing the class, and old saved progress).
 
 **3. Fit my time** (`fitDuration`; story 2)
 - Main case: the longest round (1, 5 or 10 minutes) that fits the minutes typed. "4" picks 1 minute and says 5 would run past the bell.
@@ -236,8 +250,8 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 | 1. Open **Research Seminar** | The class and its roster | View: `classScreen` in `views.js`. Controller: `pickSection` in `app.js`. Model: the Section in `data.js` | First rounds started on the intended section |
 | 2. **Practice these names → Start practice** (or type minutes in "Minutes until class") | The first face within a second; the timer if timed | View: `sectionMenuScreen` in `views.js`. Controller: `launch`, `fitDuration`, `startPractice` in `app.js` | Rounds completed within the stated window |
 | 3. Answer, and miss one on purpose | Right/wrong at once; the missed student comes back within two questions | Controller: `answer`, `chooseStudent` (re-ask list) in `app.js`. Model: the Student's `status` and `missedCount` | Faces answered within 10 seconds; previously missed names later correct |
-| 4. Keep going until everyone is Sure | A full "Class complete!" card | Controller: `answer` sets `justCompleted`, rule `isComplete` in `app.js`. View: `practiceScreen` in `views.js` | Instructors who end practice within 30 seconds of "Class complete" |
-| 5. **End practice** | A readback: score, names that became Sure, who's still shaky | Controller: `endPractice` in `app.js`. View: `recapView` in `views.js` | Professors who can name the still-shaky students |
+| 4. Keep going until everyone is Confident | A full "Class complete!" card | Controller: `answer` sets `justCompleted`, rule `isComplete` in `app.js`. View: `practiceScreen` in `views.js` | Instructors who end practice within 30 seconds of "Class complete" |
+| 5. **End practice** | A readback: score, names that became Confident, who's still shaky | Controller: `endPractice` in `app.js`. View: `recapView` in `views.js` | Professors who can name the still-shaky students |
 | 6. **Back to roster → All classes** to Today | The class marked Complete with a green check | View: `homeScreen` in `views.js`. Saved by `saveProgress` in `storage.js` | (same as step 4) |
 | 7. **Random cold call** in class | The wheel lands on a student; nobody repeats until everyone's called | View: `coldCallScreen`, `wheelSvg` in `views.js`. Controller: `coldCallGenerate`, `coldCallSpin` in `app.js` | Professors who generate a cold-call list in a week |
 
@@ -307,7 +321,7 @@ Today's choice (fake data, kept on the device) keeps the prototype clear of stud
 
 | Idea | How the code does it | Weak spots |
 |---|---|---|
-| **DRY** | One rule for each question: `needsPractice` (not yet Sure), `wasMissed` (missed at least once), `isComplete` (everyone Sure), used everywhere instead of repeating the checks. | Some screen text and markup are repeated across screens. |
+| **DRY** | One rule for each question: `needsPractice` (not yet Confident), `wasMissed` (missed at least once), `isComplete` (everyone Confident), used everywhere instead of repeating the checks. | Some screen text and markup are repeated across screens. |
 | **Separation of concerns** | Model in `data.js`, saving in `storage.js`, views in `views.js` (about 610 lines), controller in `app.js` (about 810 lines). Views only return HTML and never change state; `render()` only draws; saving happens where data changes. Choosing the next student (`chooseStudent`) is separate from building the answer buttons (`buildOptions`). | Some screens still contain small decisions (for example, which recap lines to show). |
 | **Dependency direction** | `app.js` depends on `data.js` and `storage.js`; neither depends back on the UI. Only `storage.js` touches browser storage (a team rule in `CLAUDE.md`). | Views read `state` and call a few rules in `app.js` (such as `coverageOf`, `isBehindPace`) directly, rather than being handed what they need. |
 | **Readability** | Plain names and short comments that explain why. Screens and logic are in separate files. | `app.js` is still the longest file, with state, rules, the practice engine, cold call and all 25 actions together. |
