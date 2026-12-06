@@ -106,24 +106,6 @@ function statusBarIcons() {
   </span>`;
 }
 
-function tabBar() {
-  const active = state.tab === "class" || state.tab === "coldCall" ? "roster" : state.tab === "progress" ? "progress" : "today";
-  const items = [
-    { id: "today", label: "Today", icon: "home", target: "home" },
-    { id: "roster", label: "Roster", icon: "users", target: "class" },
-    { id: "progress", label: "Progress", icon: "bars", target: "progress" },
-  ];
-  const behind = isBehindPace();
-  return `<nav class="tabbar" aria-label="Main">${items
-    .map(
-      (it) => `<button class="tab${active === it.id ? " on" : ""}" data-action="go" data-arg="${it.target}"${active === it.id ? ' aria-current="page"' : ""}>
-        <span class="tab-ico">${icon(it.icon, 24, 2)}${it.id === "progress" && behind ? '<span class="tab-dot"></span>' : ""}</span>
-        <span>${it.label}</span>
-      </button>`
-    )
-    .join("")}</nav>`;
-}
-
 /* ---------------- Cold call wheel ---------------- */
 
 // The cold call wheel: one slice per student, labeled with initials. The arrow points at the top.
@@ -153,11 +135,12 @@ function homeScreen() {
       const s = state.sections[k];
       const cov = coverageOf(s);
       const done = isComplete(s);
+      const behind = !done && isBehindPace(s);
       return `<button class="list-row" data-action="pickSection" data-arg="${k}">
         <span class="letter">${k}</span>
         <span class="grow">
           <span class="row-title">${esc(sectionDescription(s.label))}</span>
-          <span class="row-sub">${s.roster.length} students${done ? ' &middot; <b class="done-word">Complete</b>' : ""}</span>
+          <span class="row-sub">${s.roster.length} students${done ? ' &middot; <b class="done-word">Complete</b>' : behind ? ' &middot; <b class="behind-word">Behind pace</b>' : ""}</span>
           <span class="bar${done ? " done" : ""}"><span style="width:${cov}%"></span></span>
         </span>
         ${done
@@ -184,37 +167,40 @@ function homeScreen() {
 function classScreen() {
   const section = activeSection();
   const ui = state.classUi;
-  const rows = section.roster
-    .map((s) => {
-      const m = statusOf(s);
-      return `<div class="list-row">
+  // Each row opens that student's card (see studentCard) on top of this page.
+  const row = (s) => {
+    const m = statusOf(s);
+    return `<button class="list-row roster-row" data-action="openStudent" data-arg="${esc(s.id)}" aria-haspopup="dialog">
         <span class="av-wrap">${avatar(s, 48)}
           <span class="av-badge av-${m.cls}" title="${m.label}">${icon(m.icon, 11, 3)}</span>
         </span>
-        <div class="grow">
-          <p class="row-title">${esc(s.fullName)}</p>
-          <p class="pron ellipsis"><span class="status-word sw-${m.cls}">${m.label}</span>${s.pronunciation ? ` &middot; “${esc(s.pronunciation)}”` : ""}</p>
-        </div>
-        <button class="speak" data-action="speak" data-arg="${esc(s.fullName)}" aria-label="Hear ${esc(s.fullName)}">${icon("speaker", 17)}</button>
-      </div>`;
-    })
-    .join("");
+        <span class="grow">
+          <span class="row-title">${esc(s.fullName)}</span>
+          ${progressWord(s)}
+        </span>
+        ${icon("chevron", 18, 2.2, "chev")}
+      </button>`;
+  };
+  const groups = rosterGroups(section);
+  const ordered = [...groups.missed, ...groups.shaky, ...groups.fresh, ...groups.confident];
+  const practiceMissed = groups.missed.length === 0
+    ? ""
+    : `<button class="btn btn-secondary btn-sm" data-action="practiceMissed" data-arg="${groups.missed.map((s) => s.id).join(",")}">Practice the ${groups.missed.length === 1 ? "missed name" : `${groups.missed.length} missed names`} ${icon("arrow", 16)}</button>`;
 
-  return `${header(true)}
+  return `${backLink("home", "All classes")}
+    ${header(true)}
     <div class="page-title">
       <p class="eyebrow">Your class &middot; Section ${state.activeKey}</p>
       <h1 class="title">${esc(sectionDescription(section.label))}</h1>
     </div>
+    ${progressCard(section)}
     <div class="stack">
       <button class="btn btn-primary" data-action="go" data-arg="sectionMenu">Practice these names ${icon("arrow", 18)}</button>
-      <button class="btn btn-secondary" data-action="go" data-arg="progress">
-        ${isBehindPace() ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--orange)" aria-label="Behind pace"></span>' : ""}
-        View progress
-      </button>
       <button class="btn btn-secondary" data-action="go" data-arg="coldCall">Random cold call</button>
     </div>
     <div class="section-head"><h2 class="h2">Class roster</h2><span class="meta">${section.roster.length} students</span></div>
-    <div class="card list">${rows}</div>
+    ${practiceMissed}
+    <div class="card list roster-list">${ordered.map(row).join("")}</div>
     <div class="card canvas-card">
       <span class="icon-tile navy">${icon("cloud", 22)}</span>
       <span class="grow">
@@ -226,6 +212,69 @@ function classScreen() {
     ${ui.uploaded
       ? '<p class="link ok">Roster file uploaded</p>'
       : '<button class="link" data-action="upload">Roster missing someone? Upload a file instead</button>'}`;
+}
+
+// A student's progress in a few words: "Missed 5×", "Shaky · 1 right", "Not practiced", "Confident".
+// Shaky and never missed means answered right once (a second right answer makes it Confident).
+function progressWord(s) {
+  const [cls, text] = !needsPractice(s) ? ["sure", "Confident"]
+    : wasMissed(s) ? ["missed", `Missed ${s.missedCount}&times;`]
+    : s.status === "learning" ? ["shaky", "Shaky &middot; 1 right"]
+    : ["new", "Not practiced"];
+  return `<span class="row-sub status-word sw-${cls}">${text}</span>`;
+}
+
+// The student card that pops up over the class page when a name is tapped. Not a new screen: the
+// page stays put behind it. Closes with ✕, a tap outside, or Esc.
+function studentCard() {
+  const id = state.classUi.openStudent;
+  const s = id && activeSection().roster.find((x) => x.id === id);
+  if (!s) return "";
+  return `<div class="sheet-wrap">
+      <button class="sheet-backdrop" data-action="closeStudent" aria-label="Close" tabindex="-1"></button>
+      <div class="card student-card" role="dialog" aria-modal="true" aria-labelledby="student-card-name">
+        <button class="sheet-close" data-action="closeStudent" aria-label="Close">${icon("x", 18, 2.6)}</button>
+        ${avatar(s, 128)}
+        <h2 class="student-card-name" id="student-card-name">${esc(s.fullName)}</h2>
+        ${s.pronunciation ? `<p class="student-card-pron">“${esc(s.pronunciation)}”</p>` : ""}
+        ${progressWord(s)}
+        <button class="btn btn-primary" data-action="speak" data-arg="${esc(s.fullName)}">${icon("speaker", 18)} Hear it out loud</button>
+      </div>
+    </div>`;
+}
+
+// The roster split by progress. Often missed comes first, worst first; anyone missed and not yet
+// confident is there, so a name appears in exactly one group.
+function rosterGroups(section) {
+  const missed = [], shaky = [], fresh = [], confident = [];
+  for (const s of section.roster) {
+    if (!needsPractice(s)) confident.push(s);
+    else if (wasMissed(s)) missed.push(s);
+    else if (s.status === "learning") shaky.push(s);
+    else fresh.push(s);
+  }
+  missed.sort((a, b) => b.missedCount - a.missedCount);
+  return { missed, shaky, fresh, confident };
+}
+
+// The class page's progress summary: how many names are confident, the week, and the pace.
+function progressCard(section) {
+  const total = section.roster.length;
+  const confident = section.roster.filter((s) => !needsPractice(s)).length;
+  const coverage = coverageOf(section);
+  const done = isComplete(section);
+  const expected = Math.round((state.week / TOTAL_WEEKS) * 100);
+  const pace = done
+    ? '<b class="done-word">Class complete</b>'
+    : isBehindPace(section) ? '<b class="behind-word">Behind pace</b>'
+    : coverage > expected + 5 ? '<b class="done-word">Ahead of pace</b>' : "On pace";
+  return `<div class="card prog-card">
+      ${ring(coverage, `${confident}/${total}`, 56, 7)}
+      <span class="grow">
+        <span class="row-title">${done ? `You know all ${total} names.` : `${confident} of ${total} names confident`}</span>
+        <span class="row-sub">Week ${state.week} of ${TOTAL_WEEKS} &middot; ${pace}</span>
+      </span>
+    </div>`;
 }
 
 function sectionMenuScreen() {
@@ -343,7 +392,7 @@ function practiceScreen() {
   const answeredCorrectly = answered && p.question.options[p.picked].isCorrect;
   const acingEasy = state.mode === "easy" && p.score.total >= 3 && p.score.correct / p.score.total >= 0.9;
 
-  // No logo or tab bar here: both lead out of practice, so "End practice" is the only way out.
+  // No logo or back link here: both lead out of practice, so "End practice" is the only way out.
   let html = `<div class="card session-card">
       <p class="eyebrow">${state.mode === "easy" ? "Easy mode" : "Hard mode"} &middot; Section ${state.activeKey}${state.focusQueue && state.focusQueue.length > 0 ? " &middot; Missed only" : ""}</p>
       <p class="session-title">${esc(sectionDescription(section.label))}</p>`;
@@ -459,7 +508,7 @@ function recapView(section, p, acingEasy) {
       <div class="hero-copy">
         <p class="eyebrow">Session recap</p>
         <h2 class="display">${p.duration === null ? "Practice done." : `${p.duration} minute${p.duration === 1 ? "" : "s"} well spent.`}</h2>
-        <p class="lede">${newlyConfident} ${newlyConfident === 1 ? "name" : "names"} went from shaky to sure.${stillShaky.length > 0 ? ` ${stillShaky.length} still worth a glance.` : ""}</p>
+        <p class="lede">${newlyConfident} ${newlyConfident === 1 ? "name" : "names"} went from shaky to confident.${stillShaky.length > 0 ? ` ${stillShaky.length} still worth a glance.` : ""}</p>
       </div>
       ${rotunda()}
     </section>
@@ -472,7 +521,7 @@ function recapView(section, p, acingEasy) {
       <div class="split-cell">
         <p class="split-cap">Roster confidence</p>
         ${ring(coverageOf(section))}
-        <p class="split-note">Names you feel sure about</p>
+        <p class="split-note">Names you're confident about</p>
       </div>
     </div>`;
 
@@ -498,65 +547,6 @@ function recapView(section, p, acingEasy) {
       <button class="btn btn-secondary" data-action="go" data-arg="class">Back to roster</button>
     </div>`;
   return html;
-}
-
-function progressScreen() {
-  const section = activeSection();
-  const coverage = coverageOf(section);
-  const expected = Math.round((state.week / TOTAL_WEEKS) * 100);
-  const behind = coverage < expected - 5;
-  const ahead = coverage > expected + 5;
-  const sure = section.roster.filter((s) => !needsPractice(s)).length;
-  // Everyone not yet sure: most-missed first, then shaky, then new.
-  const needs = section.roster
-    .filter(needsPractice)
-    .sort((a, b) => b.missedCount - a.missedCount || (a.status === "learning" ? -1 : 0) - (b.status === "learning" ? -1 : 0));
-  const shown = state.showAllNeeds ? needs : needs.slice(0, 3);
-
-  const needsRows = shown.length === 0
-    ? '<p class="empty">Everyone is sure. Nice work.</p>'
-    : shown
-        .map(
-          (s) => `<div class="list-row">${avatar(s, 44)}
-            <div class="grow"><p class="row-title">${esc(s.fullName)}</p>${s.pronunciation ? `<p class="pron ellipsis">“${esc(s.pronunciation)}”</p>` : ""}</div>
-            ${wasMissed(s) ? pill("missed", null, `Missed ${s.missedCount}&times;`) : statusPill(s)}
-          </div>`
-        )
-        .join("");
-
-  return `${backLink("class", "Back to roster")}
-    ${header(true)}
-    <div class="page-title">
-      <p class="eyebrow">Progress &middot; Section ${state.activeKey}</p>
-      <h1 class="title">${esc(sectionDescription(section.label))}</h1>
-    </div>
-    ${isComplete(section)
-      ? `<div class="pace ahead">${icon("check", 18, 2.4)} Class complete. You know all ${section.roster.length} names.</div>`
-      : `<div class="pace ${behind ? "behind" : ahead ? "ahead" : "even"}">
-      ${icon(behind ? "warning" : ahead ? "check" : "tilde", 18, 2.4)}
-      ${behind ? "Behind pace." : ahead ? "Ahead of pace." : "On pace."}
-    </div>`}
-    <div class="card stat-split">
-      <div class="split-cell">
-        <p class="split-cap">Week</p>
-        <p class="big-num">${state.week}</p>
-        <p class="split-label">of ${TOTAL_WEEKS}</p>
-        <div class="mini-track"><span style="width:${expected}%"></span></div>
-      </div>
-      <div class="split-cell">
-        <p class="split-cap">Covered</p>
-        ${ring(coverage, `${sure}/${section.roster.length}`)}
-        <p class="split-note">${coverage}% of your roster</p>
-      </div>
-    </div>
-    <div class="section-head"><h2 class="h2">Names that need practice</h2><span class="meta">${needs.length} of ${section.roster.length}</span></div>
-    <div class="card list">${needsRows}</div>
-    ${needs.length > 3
-      ? `<button class="link" data-action="toggleNeeds">${state.showAllNeeds ? "Show fewer" : `Show all ${needs.length}`}</button>`
-      : ""}
-    ${shown.length > 0
-      ? `<button class="btn btn-primary mt" data-action="practiceMissed" data-arg="${shown.map((s) => s.id).join(",")}">Practice these names ${icon("arrow", 18)}</button>`
-      : ""}`;
 }
 
 // A Canvas course counts as added once one of the sections came from it.
