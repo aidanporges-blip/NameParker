@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess hoo? One-Pager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  /* Layout: one printable page — masthead, a "try this" strip with the app QR, the three questions
+     in a row, then what's-next + the online-copy QR. Palette is the product's navy + orange on warm paper. */
+  :root {
+    --paper: #FDFBF7;
+    --panel: #FFFFFF;
+    --ink: #14213D;
+    --muted: #5A6377;
+    --line: #E7E3DA;
+    --accent: #E57200;
+    --accent-ink: #B85A00;
+    --accent-soft: #FDEEDC;
+    --good: #1E8E3E;
+    --display: "Fraunces", Georgia, "Times New Roman", serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --paper: #12161F; --panel: #19202C; --ink: #ECEFF5; --muted: #A6AFBF; --line: #2C3545;
+    --accent: #F2912E; --accent-ink: #F6AC58; --accent-soft: #35260F; --good: #5CC27A; color-scheme: dark;
+  } }
+  :root[data-theme="dark"] {
+    --paper: #12161F; --panel: #19202C; --ink: #ECEFF5; --muted: #A6AFBF; --line: #2C3545;
+    --accent: #F2912E; --accent-ink: #F6AC58; --accent-soft: #35260F; --good: #5CC27A; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper); color: var(--ink); font-family: var(--body);
+    line-height: 1.45; -webkit-font-smoothing: antialiased;
+    padding: clamp(16px, 4vw, 32px);
+  }
+  .sheet {
+    max-width: 860px; margin: 0 auto; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: clamp(20px, 3.4vw, 34px);
+    box-shadow: 0 1px 2px rgba(20,33,61,.04), 0 10px 30px -18px rgba(20,33,61,.25);
+  }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 8px; }
+
+  .brand { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 6vw, 44px); letter-spacing: -.02em; line-height: 1; margin: 0; }
+  .brand .oo { color: var(--accent); }
+  .lede { margin: 12px 0 0; font-size: clamp(14px, 1.9vw, 15.5px); max-width: 64ch; color: var(--ink); }
+  .lede b { color: var(--accent-ink); }
+  .team { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+  .rule { height: 1px; background: var(--line); border: 0; margin: 20px 0; }
+
+  .try { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center;
+    background: var(--accent-soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .try h2 { font-family: var(--display); font-weight: 600; font-size: clamp(17px, 2.5vw, 20px); margin: 0 0 6px; text-wrap: balance; }
+  .try p { margin: 0; font-size: 13.5px; }
+  .try .oec { margin-top: 8px; color: var(--muted); }
+  .try .oec b { color: var(--ink); }
+  .try .link { margin-top: 8px; font-weight: 600; color: var(--accent-ink); word-break: break-all; }
+  .qr { display: grid; justify-items: center; gap: 6px; text-decoration: none; }
+  .qr .box { background: #fff; padding: 7px; border-radius: 8px; border: 1px solid var(--line); line-height: 0; }
+  .qr span { font-size: 10.5px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .q h3 { font-family: var(--body); font-weight: 700; font-size: 13.5px; margin: 0 0 6px; color: var(--ink); }
+  .q h3 .n { color: var(--accent); }
+  .q p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .q p b { color: var(--ink); font-weight: 600; }
+
+  .next { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: end; }
+  .next ol { margin: 8px 0 0; padding-left: 20px; font-size: 13px; display: grid; gap: 7px; }
+  .next ol b { color: var(--ink); }
+  .next li { color: var(--muted); }
+  .repo { display: grid; justify-items: center; gap: 4px; text-align: center; }
+  .repo a { font-size: 12px; color: var(--accent-ink); font-weight: 600; text-decoration: none; word-break: break-all; }
+  .repo .code { margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .repo .code a { font-size: 11px; }
+
+  @media (max-width: 620px) {
+    .try, .next { grid-template-columns: 1fr; justify-items: start; }
+    .three { grid-template-columns: 1fr; }
+    .qr, .repo { justify-items: start; text-align: left; }
+  }
+  @media print {
+    :root { --paper: #fff; --panel: #fff; }
+    body { padding: 0; }
+    .sheet { border: 0; box-shadow: none; border-radius: 0; max-width: none; padding: 0; }
+    @page { size: letter; margin: 0.5in; }
+  }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <p class="brand">Guess h<span class="oo">oo</span>?</p>
+      <p class="lede"><b>Guess hoo?</b> is a mobile web app for learning and confidently using every student's name: short, targeted practice that fits the minutes you have, a clear sense of progress for each class, and a random cold-call wheel for in class. It is built for <b>Pascal the Professor</b>, who might have four minutes before class or twenty-five at his desk, and needs to recall each student's name well enough to use it without hesitating.</p>
+      <p class="team">Team NameParker · Aidan, Zander, Ximena, Colin, Ashby</p>
+    </header>
+
+    <hr class="rule">
+
+    <section class="try">
+      <div>
+        <p class="eyebrow">Try this &middot; about a minute</p>
+        <h2>Practice a class, miss a name, watch it come back.</h2>
+        <p>Open <b>Research Seminar</b> &rarr; <b>Practice these names</b> &rarr; <b>Start</b>. Miss one on purpose: it returns within two questions. Keep going to a full <b>&ldquo;Class complete!&rdquo;</b></p>
+        <p class="oec"><b>OEC:</b> previously missed names later answered correctly &divide; missed names that came back.</p>
+        <p class="link">aidanporges-blip.github.io/NameParker</p>
+      </div>
+      <div class="qr">
+        <div class="box"><div id="qr-app"></div></div>
+        <span>Scan to open the app</span>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section>
+      <p class="eyebrow">Where we stand</p>
+      <div class="three">
+        <div class="q">
+          <h3><span class="n">1 &middot;</span> Right behaviors?</h3>
+          <p>The adaptive loop is built: missed names return, <b>Fit my time</b> sizes the round, a clear <b>Class complete</b>, and in-class cold call. Every key story has an OEC, now computed from the session log (<b>npm run oec</b>). Measured in moderated sessions so far, not yet a week-one cohort.</p>
+        </div>
+        <div class="q">
+          <h3><span class="n">2 &middot;</span> Reliable code?</h3>
+          <p>About <b>50 automated tests</b>: unit and integration (node --test) plus a Playwright browser test. Both are <b>required to merge</b>, and a deliberate-break PR proved the check catches a real regression. One rules layer and one actions table keep behavior consistent.</p>
+        </div>
+        <div class="q">
+          <h3><span class="n">3 &middot;</span> Healthy pipeline?</h3>
+          <p>Plain HTML/CSS/JS, no build, split into <b>data / storage / views / app</b>, with a README, design notes and PR write-ups. GitHub Actions tests every PR, branch protection covers admins, merges auto-deploy to Pages, a <b>daily live-site check</b> runs, and errors and anonymous usage flow to a team sheet.</p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <section class="next">
+      <div>
+        <p class="eyebrow">What's next &middot; top 3 backlog</p>
+        <ol>
+          <li><b>Week-one activation test with real instructors.</b> Hypothesis 1: 40% finish setup and start three rounds in the first week.</li>
+          <li><b>Second round of usability sessions.</b> Retest the rebuilt Hard Mode and Class complete, then read the OEC numbers off the exported log.</li>
+          <li><b>Seeded random source</b> so the randomized practice and cold-call tests replay the same run every time.</li>
+        </ol>
+      </div>
+      <div class="repo">
+        <a class="qr" href="https://aidanporges-blip.github.io/NameParker/docs/one-pager.html" target="_blank" rel="noopener">
+          <div class="box"><div id="qr-copy"></div></div><span>Scan for this one-pager online</span>
+        </a>
+        <a href="https://aidanporges-blip.github.io/NameParker/docs/one-pager.html" target="_blank" rel="noopener">aidanporges-blip.github.io/NameParker/docs/one-pager.html</a>
+        <p class="code">Code: <a href="https://github.com/aidanporges-blip/NameParker" target="_blank" rel="noopener">github.com/aidanporges-blip/NameParker</a></p>
+      </div>
+    </section>
+  </main>
+
+<script>
+  (function () {
+    var APP_URL = "https://aidanporges-blip.github.io/NameParker/";
+    var ONLINE_URL = "https://aidanporges-blip.github.io/NameParker/docs/one-pager.html"; // this page on GitHub Pages
+
+    function qr(id, text, size) {
+      var el = document.getElementById(id);
+      if (!el || typeof QRCode === "undefined") return;
+      new QRCode(el, { text: text, width: size, height: size, colorDark: "#14213D", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    }
+    qr("qr-app", APP_URL, 128);
+    qr("qr-copy", ONLINE_URL, 112);
+  })();
+</script>
+</body>
+</html>

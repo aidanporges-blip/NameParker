@@ -6,6 +6,8 @@ Try it: https://aidanporges-blip.github.io/NameParker/
 
 Design notes (intent, how it's built, how changes reach users): [docs/design-notes.md](docs/design-notes.md)
 
+One-pager (what it is, where we stand, what's next): https://aidanporges-blip.github.io/NameParker/docs/one-pager.html
+
 ## Team NameParker
 
 - Aidan
