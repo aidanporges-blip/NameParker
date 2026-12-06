@@ -257,21 +257,21 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 
 **Navigation (changed 6 December):** testers found that the Roster and Progress tabs opened whichever class they had used last, so they often landed in the wrong class. We removed the tab bar and the separate Progress page. Navigation now goes class first: Today lists the classes, and each class has one page with its progress at the top ("3 of 12 names confident", the week and the pace), then Practice and Random cold call, then the roster as one list (most missed first, then shaky, not practiced, confident), each name with a short status: "Missed 5×", "Shaky · 1 right", "Not practiced" or "Confident". A button practices just the missed names. Tapping a name pops up a card on the same page with the student's face, name, phonetic spelling and a "Hear it out loud" button. Every page has one way back up ("All classes" or "Back to roster"). A class that is behind pace says so on its row on Today, where the Progress tab's dot used to be. We also renamed the "Sure" status to "Confident", because testers found "names sure" vague. The screenshots below were taken before this change and still show the tab bar.
 
-**Measuring the OECs:** the session log records each round and answer with a timestamp, and Export log (in Moderator controls) downloads it as a CSV. From it we can compute rounds completed within the chosen time (each round's end reason and seconds played against its duration), previously missed names later answered correctly (answer rows per student), time to first face, and which sections were practiced. With the team's session log Sheet (C3) it also covers testers' own phones; there is no usage data from real users at scale yet.
+**Measuring the OECs:** every phone that runs the live app sends an anonymous copy of its session log to the team's "Guess hoo? session log" Sheet (C3), unless the tester turns sending off. So we see rounds, answers and errors from testers' own phones without sitting next to them or collecting an export. Export log in Moderator controls still downloads one device's log as a CSV. The Sheet's **OEC summary** tab works out the OECs from the log with live formulas, so the numbers change as new sessions arrive. `npm run oec -- <file.csv>` (`tools/oec-report.js`, plain Node, tested in CI on the made-up `tests/fixtures/session-log-example.csv`) gives the same numbers from an exported log or a CSV downloaded from the Sheet, except week-one activation, which is only on the tab for now.
 
-**OEC report:** `npm run oec -- <file.csv>` (`tools/oec-report.js`, plain Node, tested in CI) turns an exported log, or a CSV downloaded from the session log Sheet, into the OEC numbers. The log also records `class_complete` and `cold_call` events for the last two rows. The example below is the report on the made-up test fixture (`tests/fixtures/session-log-example.csv`), **not real users**: on 30 November the Sheet had no real sessions yet. Real numbers go here after the second round of sessions.
+**Real numbers on 6 December** (OEC summary tab): 13 devices, 20 rounds started (15 ended early, 4 with no end recorded), 122 answers, no errors.
 
-```
-2 devices, 4 rounds started (by section: D: 2, E: 2); 2 ended early, 1 with no end recorded; 1 error
+| OEC | Result |
+| --- | --- |
+| Faces answered within 10 seconds | 119 of 122 (98%) |
+| First face within 10 seconds of tapping the class | 11 of 17 (65%); median 6.5 s |
+| Previously missed names later answered correctly | 7 of 8 (88%) |
+| Timed rounds that ran to the end of their time | 1 of 3 (33%); the other 17 rounds were untimed |
+| Class complete, then practice ended within 30 seconds | 5 of 5 (100%) |
+| Devices that generated a cold-call list | 4 of 13 (31%) |
+| Week-one activation: devices that started three rounds within seven days of their first round (hypothesis 1) | 2 of 11 (18%); the line in the sand is 40% |
 
-Timed rounds that ran to the end of their time     1 of 3  33%
-Previously missed names later answered correctly   2 of 3  67%
-Faces answered within 10 seconds                   7 of 8  88%
-First face within 10 seconds of tapping the class  3 of 4  75%
-Time to first face (median)                        1.6 s
-Class complete, then practice ended within 30 s    1 of 1  100%
-Devices that generated a cold-call list            1 of 2  50%
-```
+**How far these numbers go:** the 13 devices belong to the team and the testers we recruited, not a pilot cohort of instructors, so week-one activation shows the measurement works rather than testing hypothesis 1. A device stands in for an instructor, and setup isn't logged, so that row covers only the "three rounds" half. Most rounds are short and untimed, so the timed-round OEC rests on three rounds. Nothing alerts us when an error arrives; someone has to look at the Sheet.
 
 Two OECs need a moderator watching, because the log can't show them: whether the professor started the section they meant to, and whether they can name the still-shaky students after the readback.
 
