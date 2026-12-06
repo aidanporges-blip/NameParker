@@ -105,7 +105,7 @@ All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `ind
 | **Model** | `data.js` | The fake classes and students (`initialSections()`), the student record (`makeStudent()`), starting progress for the demo (`seedProgress()`), and the fake Canvas courses (`CANVAS_COURSES`, `canvasRoster()`). |
 | **Persistence** | `storage.js` | The only place the app saves or loads: progress (`loadProgress()`, `saveProgress()`, `clearProgress()`) and the session log (`logEvent()`, `loadEvents()`, `exportEvents()`, `clearEvents()`). Today it uses the browser's local storage; swapping in a real database would change only this file. It is also the only place that sends anything off the device: an anonymous copy of the session log, to the team's Google Sheet (see C3). |
 | **Controller** | `app.js` | The app `state`, the rules (`needsPractice`, `wasMissed`, `isComplete`, `coverageOf`, `isBehindPace`), the practice engine (`startPractice`, `chooseStudent`, `buildOptions`, `answer`, `nextQuestion`), and one `ACTIONS` table that every button calls (25 actions, such as `answer`, `launch`, `coldCallGenerate`). |
-| **Views** | `views.js` | Seven screen functions (`homeScreen`, `classScreen`, `sectionMenuScreen`, `practiceScreen`, `progressScreen`, `addClassScreen`, `coldCallScreen`), the moderator panel, and the small pieces they share (icons, pills, the coverage ring, the cold call wheel). Each returns HTML for the current state and changes nothing; `render()` in `app.js` draws it. |
+| **Views** | `views.js` | Six screen functions (`homeScreen`, `classScreen`, `sectionMenuScreen`, `practiceScreen`, `addClassScreen`, `coldCallScreen`), the student card that pops up over the class page (`studentCard`), the moderator panel, and the small pieces they share (icons, pills, the coverage ring, the cold call wheel). Each returns HTML for the current state and changes nothing; `render()` in `app.js` draws it. |
 
 **How a tap flows:** the button's `data-action` → the matching `ACTIONS` entry → it updates `state` (often through a rule or the practice engine) → `saveProgress()` if saved data changed → `render()` redraws the screen. `render()` only draws; it never saves.
 
@@ -181,17 +181,17 @@ Status words in the UI map to the stored values: Not practiced (New) = `new`, Sh
 - Not yet tested with users: whether two in a row is the right bar (versus three, or spacing the second answer across days).
 - Tested: `tests/unit/confident-rule.test.js` (each row of the table, a lucky guess not completing the class, and old saved progress).
 
-**3. Fit my time** (`fitDuration`; story 2)
+**4. Fit my time** (`fitDuration`; story 2)
 - Main case: the longest round (1, 5 or 10 minutes) that fits the minutes typed. "4" picks 1 minute and says 5 would run past the bell.
 - Edge cases handled: less than a minute switches to Untimed with an explanation; more than 10 picks 10; "4.5", ".5" and "0,5" (comma decimals on some phone keyboards) are accepted; anything that isn't a number shows "Type your minutes as a number".
 
-**4. Random cold call** (`coldCallList`, `coldCallPool`; cold call story)
+**5. Random cold call** (`coldCallList`, `coldCallPool`; cold call story)
 - No replacement: shuffle the students in this class who haven't been called yet and take the number asked for, so nobody is called twice until everyone has been. Each class keeps its own list.
 - Replacement: separate random picks from the whole class, so names can repeat.
 - Edge cases handled: asking for more than are left (capped, with the reason shown); everyone called (Spin is disabled until Start over); one student left; leaving the page mid-spin (only the names actually shown count as called); "reduce motion" phones skip the wheel animation.
 - Tested: `tests/coldcall.test.js` (1,000-list checks for fairness and limits; generating never changes progress).
 
-**5. Pace** (`isBehindPace`; progress story)
+**6. Pace** (`isBehindPace`; progress story)
 - Coverage is compared with how far through the 15-week term we are; more than 5 points behind shows "Behind pace".
 - Not handled yet: the week is set by hand in Moderator controls, not from a real calendar.
 
