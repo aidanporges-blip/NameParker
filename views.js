@@ -92,6 +92,9 @@ function ring(pct, label, size = 96, stroke = 10) {
 }
 
 function avatar(student, size = 48) {
+  if (student.photo) {
+    return `<img class="initials photo" src="${esc(student.photo)}" alt="${esc(student.fullName)}" style="width:${size}px;height:${size}px">`;
+  }
   return `<div class="initials" style="width:${size}px;height:${size}px;font-size:${size / 2.7}px" aria-label="${esc(student.fullName)}">${esc(initials(student.first, student.last))}</div>`;
 }
 
@@ -376,7 +379,9 @@ function practiceScreen() {
       html += hardModeNudge(`${p.score.correct}/${p.score.total} and counting!`);
     }
     html += `<div class="card question">
-        <div class="q-initials" aria-label="Student initials">${esc(initials(q.first, q.last))}</div>
+        ${q.photo
+          ? `<img class="q-initials q-photo" src="${esc(q.photo)}" alt="A student's photo">`
+          : `<div class="q-initials" aria-label="Student initials">${esc(initials(q.first, q.last))}</div>`}
         <p class="eyebrow center">${state.mode === "easy" ? "Who is this?" : "How do you say their name?"}</p>
         <h2 class="prompt">${state.mode === "easy" ? "Choose the name." : "Pick the pronunciation."}</h2>
       </div>`;

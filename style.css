@@ -122,6 +122,7 @@ p,h1,h2,h3{margin:0}
 .speak{width:36px;height:36px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;flex-shrink:0}
 .avatar{border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--soft);display:block}
 .initials{display:grid;place-items:center;background:var(--navy-soft);color:var(--navy);font-weight:700;flex-shrink:0;border-radius:50%}
+.initials.photo,.q-photo{object-fit:cover;object-position:50% 25%;display:block}
 .av-wrap{position:relative;flex-shrink:0;display:block}
 .av-badge{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff}
 .av-sure{background:var(--green);color:#fff}
