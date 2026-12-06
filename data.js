@@ -16,7 +16,8 @@ const LAST_NAMES = [
   "Ellis", "Fonseca", "Gupta", "Holloway", "Iyer", "Jovanovic", "Kaur", "Laurent", "Moyo", "Nguyen",
 ];
 
-// One student record. Status moves new -> learning -> confident.
+// One student record. Status moves new -> learning -> confident (after two right answers in a row;
+// answer() in app.js adds rightInARow the first time the student is answered).
 function makeStudent(first, last, pronunciation, mistakePronunciation) {
   return {
     id: `${first}-${last}-${Math.random().toString(36).slice(2, 7)}`,

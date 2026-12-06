@@ -214,11 +214,11 @@ function classScreen() {
       : '<button class="link" data-action="upload">Roster missing someone? Upload a file instead</button>'}`;
 }
 
-// A student's progress in a few words: "Missed 5×", "Shaky · 1 right", "Not practiced", "Confident".
-// Shaky and never missed means answered right once (a second right answer makes it Confident).
+// A student's progress in a few words: "Missed 5×", "Missed 5× · 1 right", "Shaky · 1 right",
+// "Not practiced", "Confident". One right in a row is halfway: the next right answer makes it Confident.
 function progressWord(s) {
   const [cls, text] = !needsPractice(s) ? ["sure", "Confident"]
-    : wasMissed(s) ? ["missed", `Missed ${s.missedCount}&times;`]
+    : wasMissed(s) ? ["missed", `Missed ${s.missedCount}&times;${rightInARow(s) > 0 ? " &middot; 1 right" : ""}`]
     : s.status === "learning" ? ["shaky", "Shaky &middot; 1 right"]
     : ["new", "Not practiced"];
   return `<span class="row-sub status-word sw-${cls}">${text}</span>`;
