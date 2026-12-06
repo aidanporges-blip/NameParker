@@ -33,14 +33,7 @@ p,h1,h2,h3{margin:0}
 .sb-icons{display:flex;gap:6px;align-items:center}
 .scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 18px 22px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{width:0}
-.tabbar{flex-shrink:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px 8px 0}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 10px;font-size:12px;font-weight:500;color:var(--faint);position:relative}
-.tab.on{color:var(--navy);font-weight:700}
-.tab.on::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:44px;height:3px;border-radius:3px;background:var(--orange)}
-.tab-ico{position:relative;display:flex}
-.tab-dot{position:absolute;top:-2px;right:-5px;width:9px;height:9px;border-radius:50%;background:var(--orange);border:2px solid #fff}
 .home-ind{flex-shrink:0;height:24px;display:flex;justify-content:center;align-items:center}
-.tabbar + .home-ind{background:#fff}
 .home-ind::before{content:"";width:130px;height:5px;border-radius:3px;background:var(--ink)}
 @media (max-width:440px){
   #root{padding:0}
@@ -88,6 +81,7 @@ p,h1,h2,h3{margin:0}
 .pct{font-size:15px;font-weight:700;color:var(--navy);flex-shrink:0}
 .pct.done{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff}
 .done-word{color:var(--green)}
+.behind-word{color:var(--red-deep)}
 .bar.done>span{background:var(--green)}
 .icon-tile{width:44px;height:44px;border-radius:14px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;flex-shrink:0}
 .icon-tile.navy{background:var(--navy-soft);color:var(--navy)}
@@ -233,14 +227,29 @@ p,h1,h2,h3{margin:0}
 .ring{position:relative;display:grid;place-items:center}
 .ring svg{position:absolute;inset:0}
 .ring-label{position:relative;font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+/* Class page: the progress summary, and the roster grouped by progress */
+.prog-card{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:12px}
+.prog-card .ring{flex-shrink:0}
+.prog-card .ring-label{font-size:13px}
+.btn-sm{min-height:0;padding:10px 14px;font-size:14px;margin-bottom:10px;width:100%}
+.roster-row{width:100%;text-align:left}
+.roster-row .row-sub.status-word{font-weight:600}
+.sw-missed{color:var(--red)}
+/* The student card: pops up over the class page, inside the phone screen */
+.sheet-wrap{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(20,33,61,.45);cursor:default}
+.student-card{position:relative;width:100%;max-width:320px;padding:28px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:card-in .16s ease-out}
+.student-card .initials{border-radius:50%;margin-bottom:6px}
+.student-card-name{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.student-card-pron{font-size:16px;color:var(--muted)}
+.student-card .btn{margin-top:10px;width:100%;gap:8px}
+.sheet-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--canvas)}
+@keyframes card-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.student-card{animation:none}}
 .mini-track{width:80%;height:6px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:4px}
 .mini-track>span{display:block;height:100%;background:var(--navy);border-radius:6px}
 .more{font-size:13px;color:var(--muted);padding:8px 0 12px}
 .empty{font-size:14px;color:var(--muted);padding:14px 0}
-.pace{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:14px;font-weight:700;font-size:15px;margin-bottom:12px}
-.pace.behind{background:var(--red-soft);color:var(--red-deep)}
-.pace.ahead{background:var(--green-soft);color:var(--green)}
-.pace.even{background:var(--navy-soft);color:var(--navy)}
 
 /* Add class */
 .search{display:flex;align-items:center;gap:10px;background:#E9EDF3;border-radius:14px;padding:12px 14px;color:var(--faint);margin-bottom:14px}

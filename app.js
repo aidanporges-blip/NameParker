@@ -52,8 +52,7 @@ const state = {
   modOpen: false,
   focusQueue: null,
   practice: null,
-  showAllNeeds: false,
-  classUi: { syncing: false, uploaded: false },
+  classUi: { syncing: false, uploaded: false, openStudent: null },
   fit: { minutes: "", note: "", ok: true },
   addClass: { picked: CANVAS_COURSES[0].id, query: "" },
   coldCall: freshColdCall(5),
@@ -235,8 +234,8 @@ function fitDuration(text) {
   };
 }
 
-function isBehindPace() {
-  const cov = coverageOf(activeSection());
+function isBehindPace(section = activeSection()) {
+  const cov = coverageOf(section);
   const expected = Math.round((state.week / TOTAL_WEEKS) * 100);
   return cov < expected - 5;
 }
@@ -244,7 +243,7 @@ function isBehindPace() {
 /* ---------------- Status and practice rules ---------------- */
 
 const STATUS = {
-  confident: { cls: "sure", label: "Sure", icon: "check" },
+  confident: { cls: "sure", label: "Confident", icon: "check" },
   learning: { cls: "shaky", label: "Shaky", icon: "tilde" },
   new: { cls: "new", label: "New", icon: "personPlus" },
 };
@@ -489,7 +488,6 @@ const SCREENS = {
   class: classScreen,
   sectionMenu: sectionMenuScreen,
   practice: practiceScreen,
-  progress: progressScreen,
   addClass: addClassScreen,
   coldCall: coldCallScreen,
 };
@@ -503,27 +501,28 @@ function render() {
   document.getElementById("root").innerHTML = `<div class="phone"><div class="screen">
       <div class="statusbar"><span>9:41</span>${statusBarIcons()}</div>
       <div class="scroll${state.tab !== "practice" ? " with-mod" : ""}">${SCREENS[state.tab]()}</div>
-      ${state.tab !== "addClass" && state.tab !== "practice" ? tabBar() : ""}
       <div class="home-ind"></div>
+      ${state.tab === "class" ? studentCard() : ""}
     </div></div>`;
 
   document.getElementById("mod-root").innerHTML = state.tab === "practice" ? "" : moderatorPanel();
   document.querySelector(".scroll").scrollTop = keepScroll;
   lastRenderedTab = state.tab;
+  const close = document.querySelector(".sheet-close");
+  if (close && close.focus) close.focus();
 }
 
 /* ---------------- Navigation and actions ---------------- */
 
 function go(tab) {
   if (state.tab === "practice" && tab !== "practice") stopTimer();
-  if (tab === "class") state.classUi = { syncing: false, uploaded: false };
+  if (tab === "class") state.classUi = { syncing: false, uploaded: false, openStudent: null };
   if (tab === "addClass") state.addClass = { picked: firstOpenCourse(), query: "" };
   if (tab === "sectionMenu" && state.tab !== "sectionMenu") state.fit = { minutes: "", note: "", ok: true };
   if (tab === "practice") startPractice(state.duration);
   if (tab === "coldCall" && state.tab !== "coldCall") {
     state.coldCall = freshColdCall(Math.max(1, Math.min(5, coldCallPool(state.activeKey).length)));
   }
-  if (tab !== state.tab) state.showAllNeeds = false;
   state.tab = tab;
   render();
 }
@@ -555,6 +554,19 @@ const ACTIONS = {
     go("class");
   },
   speak: (name) => speak(name),
+  // The student card on the class page: on screen only, never saved.
+  openStudent: (id) => {
+    state.classUi.openStudent = id;
+    render();
+  },
+  closeStudent: () => {
+    const id = state.classUi.openStudent;
+    state.classUi.openStudent = null;
+    render();
+    // Put focus back on the name that was tapped.
+    const row = document.querySelector(`.roster-row[data-arg="${id}"]`);
+    if (row && row.focus) row.focus();
+  },
   coldCallMode: (v) => {
     const cc = state.coldCall;
     if (cc.spinning) return;
@@ -670,10 +682,6 @@ const ACTIONS = {
   practiceMissed: (ids) => {
     state.focusQueue = ids.split(",");
     go("practice");
-  },
-  toggleNeeds: () => {
-    state.showAllNeeds = !state.showAllNeeds;
-    render();
   },
   pickCourse: (id) => {
     state.addClass.picked = id;
@@ -857,6 +865,10 @@ document.addEventListener("click", (e) => {
   if (!el || el.disabled) return;
   const handler = ACTIONS[el.dataset.action];
   if (handler) handler(el.dataset.arg, el);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && state.classUi.openStudent) ACTIONS.closeStudent();
 });
 
 function applyFit(typed) {

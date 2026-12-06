@@ -35,6 +35,6 @@ test("practicing Research Seminar to 6 of 6 shows Class complete", async ({ page
   // Leave practice and look at the home screen.
   await page.getByRole("button", { name: "End practice" }).click();
   await page.getByRole("button", { name: "Back to roster" }).click();
-  await page.getByRole("button", { name: "Today" }).click();
+  await page.getByRole("button", { name: "All classes" }).click();
   await expect(page.locator('[data-arg="D"]')).toContainText("Complete");
 });

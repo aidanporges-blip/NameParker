@@ -35,13 +35,13 @@ test("answering the last Shaky student correctly shows the Class complete card",
   assert.match(practice, /You know all 6 names in Research Seminar\./);
 });
 
-test("a finished class shows Complete on Progress and on the home screen", () => {
+test("a finished class shows Complete on its class page and on the home screen", () => {
   const run = loadApp();
   practiceWithOneLeft(run);
   answerQuestion(run, true);
 
-  run(`go("progress")`);
-  assert.match(run(`progressScreen()`), /Class complete\. You know all 6 names\./);
+  run(`go("class")`);
+  assert.match(run(`classScreen()`), /You know all 6 names\.[\s\S]*Class complete/);
 
   run(`go("home")`);
   const home = run(`homeScreen()`);
@@ -56,6 +56,6 @@ test("missing the last student does not claim the class is complete", () => {
   answerQuestion(run, false);
 
   assert.doesNotMatch(run(`practiceScreen()`), /done-card/);
-  run(`go("progress")`);
-  assert.doesNotMatch(run(`progressScreen()`), /Class complete/);
+  run(`go("class")`);
+  assert.doesNotMatch(run(`classScreen()`), /Class complete/);
 });
