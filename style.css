@@ -283,4 +283,7 @@ p,h1,h2,h3{margin:0}
 .mod-body{max-height:calc(100vh - 140px);overflow-y:auto}
 .ask-form textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--ink);border:1.5px solid #CDD3DF;border-radius:10px;padding:8px;resize:vertical;margin-bottom:6px}
 .mod-reset[disabled],.ask-form textarea[disabled]{opacity:.6}
+.ask-lang{display:flex;gap:6px;margin-bottom:6px}
+.ask-lang button{flex:1;padding:6px;border-radius:999px;border:1.5px solid #CDD3DF;font-size:12px;font-weight:700;color:var(--muted)}
+.ask-lang button[aria-pressed=true]{background:var(--orange-soft);border-color:var(--orange);color:var(--orange-deep)}
 .ask-answer{margin:10px 0 0;padding:10px;border-radius:10px;background:var(--orange-soft);color:var(--ink);font-size:13px;line-height:1.45}
