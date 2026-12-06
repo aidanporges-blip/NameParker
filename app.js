@@ -63,6 +63,7 @@ const state = {
 const savedProgress = loadProgress();
 if (savedProgress) {
   Object.assign(state, savedProgress);
+  addLocalClass(state.sections); // the teammates' local demo class, if this browser's saved progress predates it
   if (!state.sections[state.activeKey]) state.activeKey = Object.keys(state.sections)[0];
 }
 

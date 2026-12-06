@@ -44,7 +44,7 @@ function testStudents() {
 // Section E is the main demo class.
 // Section D is a six-person class for usability prompt 5 (reach full coverage).
 function initialSections() {
-  return {
+  return addLocalClass({
     E: {
       label: "Section E: Digital Product Design",
       canvasSynced: true,
@@ -74,7 +74,24 @@ function initialSections() {
         makeStudent("Ana", "Petrova"),
       ],
     },
+  });
+}
+
+// The teammates' demo class, only when local/team-class.js was loaded (on localhost; see index.html).
+// Their student IDs carry no names, so nothing sent to the team's usage Sheet names them.
+// Adds it to `sections` if it isn't there yet, and returns `sections`.
+function addLocalClass(sections) {
+  const c = typeof window !== "undefined" ? window.LOCAL_CLASS : null;
+  if (!c || !c.key || !Array.isArray(c.students) || sections[c.key]) return sections;
+  sections[c.key] = {
+    label: c.label,
+    canvasSynced: false,
+    lastSync: null,
+    roster: c.students.map((s, i) =>
+      Object.assign(makeStudent(s.first, s.last, s.pronunciation, s.mistake), { id: `team-${i + 1}`, photo: s.photo || null })
+    ),
   };
+  return sections;
 }
 
 // Starting progress for the demo, so Section E has some sure and shaky names.
