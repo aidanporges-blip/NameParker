@@ -264,3 +264,33 @@ function sendSessionPhoto(dataUrl) {
     .then(() => true)
     .catch(() => false); // offline or blocked; the moderator can try again
 }
+
+/* ---------------- Ask about Guess hoo? (moderator panel agent) ----------------
+   Sends a moderator's question about the product to a separate Apps Script (tools/apps-script/ask-agent.gs),
+   which asks Claude using the public repo and the OEC totals, and returns a short plain-language answer.
+   Only the question text leaves the phone: no device ID, no log, no student data. */
+
+// The ask-agent Apps Script web app address (Deploy → Manage deployments); "" turns the Ask box off.
+let ASK_AGENT_URL = "";
+const ASK_MAX_CHARS = 500;
+
+// True if the Ask box is set up (an address is set and this isn't an automated test).
+function canAsk() {
+  const automated = typeof navigator === "undefined" || navigator.webdriver === true;
+  return ASK_AGENT_URL !== "" && !automated && typeof fetch === "function";
+}
+
+// Asks the agent one question. Resolves {ok:true, answer} or {ok:false, error}; never rejects.
+// A text/plain POST is a "simple" request, so the browser can read Apps Script's JSON reply without a CORS preflight.
+function askAgent(question) {
+  const q = String(question || "").trim();
+  if (!q) return Promise.resolve({ ok: false, error: "Type a question first." });
+  if (q.length > ASK_MAX_CHARS) return Promise.resolve({ ok: false, error: `Keep questions under ${ASK_MAX_CHARS} characters.` });
+  if (!canAsk()) return Promise.resolve({ ok: false, error: "The Ask agent isn't set up on this copy of the app." });
+  return fetch(ASK_AGENT_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ question: q }) })
+    .then((res) => res.json())
+    .then((data) => (data && data.ok && data.answer
+      ? { ok: true, answer: String(data.answer) }
+      : { ok: false, error: String((data && data.error) || "The agent didn't answer. Try again.") }))
+    .catch(() => ({ ok: false, error: "Couldn't reach the agent. Check the connection and try again." }));
+}

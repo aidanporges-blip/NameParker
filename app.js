@@ -50,6 +50,7 @@ const state = {
   namesFilter: "all",
   week: 5,
   modOpen: false,
+  ask: { open: false, question: "", answer: null, error: null, busy: false },
   focusQueue: null,
   practice: null,
   classUi: { syncing: false, uploaded: false, openStudent: null },
@@ -753,6 +754,10 @@ const ACTIONS = {
     dismissSendNotice();
     render();
   },
+  toggleAsk: () => {
+    state.ask.open = !state.ask.open;
+    render();
+  },
   toggleSending: () => {
     setSending(!isSending());
     render();
@@ -895,7 +900,30 @@ function applyFit(typed) {
   return result;
 }
 
+function submitAsk() {
+  const ask = state.ask;
+  if (ask.busy) return Promise.resolve();
+  ask.busy = true;
+  ask.answer = null;
+  ask.error = null;
+  render();
+  return askAgent(ask.question).then((result) => {
+    ask.busy = false;
+    if (result.ok) ask.answer = result.answer;
+    else ask.error = result.error;
+    render();
+    // The panel scrolls on short screens; bring the answer into view.
+    const shown = document.getElementById("ask-result");
+    if (shown && shown.scrollIntoView) shown.scrollIntoView({ block: "nearest" });
+  });
+}
+
 document.addEventListener("submit", (e) => {
+  if (e.target.dataset.form === "ask") {
+    e.preventDefault();
+    submitAsk();
+    return;
+  }
   if (e.target.dataset.form !== "fit") return;
   e.preventDefault();
   applyFit(document.getElementById("fit-minutes").value);
@@ -905,6 +933,7 @@ document.addEventListener("submit", (e) => {
 
 document.addEventListener("input", (e) => {
   if (e.target.id === "fit-minutes") state.fit.minutes = e.target.value;
+  if (e.target.id === "ask-question") state.ask.question = e.target.value;
   if (e.target.id === "course-search") {
     state.addClass.query = e.target.value;
     document.getElementById("course-list").innerHTML = courseList();
