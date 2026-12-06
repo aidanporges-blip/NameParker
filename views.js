@@ -590,6 +590,25 @@ function addClassScreen() {
       : '<p class="empty" style="text-align:center">All your Canvas courses are already added.</p>'}`;
 }
 
+// "Ask about Guess hoo?": the moderator types a question someone asked about the product, and gets a
+// short plain-language answer from the ask agent (storage.js askAgent).
+function askSection() {
+  const ask = state.ask;
+  if (!ask.open) {
+    return `<p class="mod-label">Ask about Guess hoo?</p>
+      <button class="mod-reset" data-action="toggleAsk">Ask a question</button>`;
+  }
+  return `<p class="mod-label">Ask about Guess hoo?</p>
+    <form data-form="ask" class="ask-form">
+      <textarea id="ask-question" rows="3" maxlength="${ASK_MAX_CHARS}" placeholder="e.g. How does the app pick which name comes next?" aria-label="Your question"${ask.busy ? " disabled" : ""}>${esc(ask.question)}</textarea>
+      <button class="mod-reset" type="submit"${ask.busy ? " disabled" : ""}>${ask.busy ? "Looking that up…" : "Ask"}</button>
+    </form>
+    ${ask.answer ? `<p id="ask-result" class="ask-answer" role="status">${esc(ask.answer)}</p>` : ""}
+    ${ask.error ? `<p id="ask-result" class="mod-note warn" role="status">${esc(ask.error)}</p>` : ""}
+    <p class="mod-note">Questions go to Claude. Don't type student info.</p>
+    <button class="mod-reset" data-action="toggleAsk">Close</button>`;
+}
+
 function moderatorPanel() {
   // Shown on the collapsed toggle too, so a moderator sees it before the session, without opening the panel.
   // ("Moderator · logging off" is the longest label that fits on one line in the 180px phone panel.)
@@ -597,7 +616,7 @@ function moderatorPanel() {
   const events = loadEvents();
   const errors = events.filter((e) => e.event === "error").length;
   const logCount = `${events.length} events${errors ? `, ${errors} error${errors === 1 ? "" : "s"}` : ""}`;
-  return `<div class="mod">
+  return `<div class="mod${state.modOpen && state.ask.open ? " wide" : ""}">
     <button class="mod-toggle${loggingOff ? " warn" : ""}" data-action="toggleMod" aria-expanded="${state.modOpen}">${state.modOpen ? "Hide moderator controls ▴" : loggingOff ? "Moderator · logging off ▾" : "Moderator controls ▾"}</button>
     ${state.modOpen
       ? `<div class="mod-body">
@@ -621,6 +640,7 @@ function moderatorPanel() {
                <p class="mod-note">${isSending() ? "Events go to the team's Sheet, without student names." : "Nothing leaves this phone."}</p>`
             : ""}
           ${state.modMessage ? `<p class="mod-note">${esc(state.modMessage)}</p>` : ""}
+          ${canAsk() ? askSection() : ""}
         </div>`
       : ""}
   </div>`;

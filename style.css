@@ -278,3 +278,9 @@ p,h1,h2,h3{margin:0}
 .mod-note.warn{margin:0 0 8px;color:var(--red-deep);line-height:1.4}
 .mod-toggle.warn{color:var(--red-deep);border-color:#F4CDD0;background:var(--red-soft)}
 .mod-log{padding:9px 4px;white-space:nowrap;font-size:12px}
+/* Ask about Guess hoo?: the panel widens while the Ask box is open, and scrolls if it gets taller than the screen. */
+.mod.wide{width:min(340px,calc(100vw - 16px))}
+.mod-body{max-height:calc(100vh - 140px);overflow-y:auto}
+.ask-form textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--ink);border:1.5px solid #CDD3DF;border-radius:10px;padding:8px;resize:vertical;margin-bottom:6px}
+.mod-reset[disabled],.ask-form textarea[disabled]{opacity:.6}
+.ask-answer{margin:10px 0 0;padding:10px;border-radius:10px;background:var(--orange-soft);color:var(--ink);font-size:13px;line-height:1.45}
