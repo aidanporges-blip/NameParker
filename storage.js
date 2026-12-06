@@ -271,7 +271,7 @@ function sendSessionPhoto(dataUrl) {
    Only the question text leaves the phone: no device ID, no log, no student data. */
 
 // The ask-agent Apps Script web app address (Deploy → Manage deployments); "" turns the Ask box off.
-let ASK_AGENT_URL = "";
+let ASK_AGENT_URL = "https://script.google.com/macros/s/AKfycbwBdjErIQ7jbR8ZQlZXKMJiElPSkM1OQd6C3sjNYXvCmAAzmq-zOScx2X4AUfLbktzuhQ/exec";
 const ASK_MAX_CHARS = 500;
 
 // True if the Ask box is set up (an address is set and this isn't an automated test).
