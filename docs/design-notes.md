@@ -105,7 +105,7 @@ All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `ind
 | **Model** | `data.js` | The fake classes and students (`initialSections()`), the student record (`makeStudent()`), starting progress for the demo (`seedProgress()`), and the fake Canvas courses (`CANVAS_COURSES`, `canvasRoster()`). |
 | **Persistence** | `storage.js` | The only place the app saves or loads: progress (`loadProgress()`, `saveProgress()`, `clearProgress()`) and the session log (`logEvent()`, `loadEvents()`, `exportEvents()`, `clearEvents()`). Today it uses the browser's local storage; swapping in a real database would change only this file. It is also the only place that sends anything off the device: an anonymous copy of the session log, to the team's Google Sheet (see C3). |
 | **Controller** | `app.js` | The app `state`, the rules (`needsPractice`, `wasMissed`, `isComplete`, `coverageOf`, `isBehindPace`), the practice engine (`startPractice`, `chooseStudent`, `buildOptions`, `answer`, `nextQuestion`), and one `ACTIONS` table that every button calls (25 actions, such as `answer`, `launch`, `coldCallGenerate`). |
-| **Views** | `views.js` | Six screen functions (`homeScreen`, `classScreen`, `sectionMenuScreen`, `practiceScreen`, `addClassScreen`, `coldCallScreen`), the student card that pops up over the class page (`studentCard`), the moderator panel, and the small pieces they share (icons, pills, the coverage ring, the cold call wheel). Each returns HTML for the current state and changes nothing; `render()` in `app.js` draws it. |
+| **Views** | `views.js` | Seven screen functions (`homeScreen`, `classScreen`, `sectionMenuScreen`, `practiceScreen`, `addClassScreen`, `coldCallScreen`, `coldCallPickScreen`), the student card that pops up over the class page (`studentCard`), the moderator panel, and the small pieces they share (icons, pills, the coverage ring, the cold call's floating face circles). Each returns HTML for the current state and changes nothing; `render()` in `app.js` draws it. |
 
 **How a tap flows:** the button's `data-action` → the matching `ACTIONS` entry → it updates `state` (often through a rule or the practice engine) → `saveProgress()` if saved data changed → `render()` redraws the screen. `render()` only draws; it never saves.
 
@@ -120,7 +120,7 @@ All of the UX sits in **one MVC**, in four plain JavaScript files loaded by `ind
 2. **Class:** a progress summary ("3 of 12 names confident", the week and the pace), Practice these names, Random cold call, and the roster as one list, most missed first, each name with "Missed 5×", "Shaky · 1 right", "Not practiced" or "Confident". Tapping a name pops up a card with the face, name, phonetic spelling and "Hear it out loud". (This replaced a separate Progress page and a tab bar; see D1.)
 3. **Practice setup:** all names or often missed; Easy or Hard Mode; "Minutes until class" (Fit my time) or Untimed / 1 / 5 / 10.
 4. **Practice:** face (initials in the prototype), four names or two pronunciations, instant feedback, the timer, and the "Class complete!" card.
-5. **Random cold call:** no replacement or replacement, how many, and a spinning wheel that picks one name per spin.
+5. **Random cold call:** a setup page (no replacement or replacement, how many), then a picking page where the students float as face circles, tease, and the chosen one swells, pops, and drops its name into a list.
 
 **Comparables, affordance by affordance:**
 
@@ -188,7 +188,7 @@ Status words in the UI map to the stored values: Not practiced (New) = `new`, Sh
 **5. Random cold call** (`coldCallList`, `coldCallPool`; cold call story)
 - No replacement: shuffle the students in this class who haven't been called yet and take the number asked for, so nobody is called twice until everyone has been. Each class keeps its own list.
 - Replacement: separate random picks from the whole class, so names can repeat.
-- Edge cases handled: asking for more than are left (capped, with the reason shown); everyone called (Spin is disabled until Start over); one student left; leaving the page mid-spin (only the names actually shown count as called); "reduce motion" phones skip the wheel animation.
+- Edge cases handled: asking for more than are left (capped, with the reason shown); everyone called (Cold call and Pick again are disabled until Start over); one student left; leaving the picking page mid-round (only the names actually shown count as called); "reduce motion" phones skip the floating and popping; big classes show at most 20 circles, always including the students being picked.
 - Tested: `tests/coldcall.test.js` (1,000-list checks for fairness and limits; generating never changes progress).
 
 **6. Pace** (`isBehindPace`; progress story)
@@ -209,7 +209,7 @@ Status words in the UI map to the stored values: Not practiced (New) = `new`, Sh
 | **Cointegration with an existing portfolio** | Instructors already live in Canvas and a phone browser. A web app is the natural shape for a Canvas integration later (Canvas apps are web apps). |
 | **Extension of existing UXs / MVC** | We are not extending an existing product, so there was no existing MVC to inherit. The app is one small MVC (see B1) that could later move into a framework if it grows. |
 
-**Standard versus bespoke:** we use the browser's standard pieces (buttons, forms, local storage, the speech API, SVG). The screens and components are **bespoke**: the practice card, coverage ring, timer track, number stepper and the cold call wheel (drawn as SVG in code) are all custom, because they are the experience we are testing.
+**Standard versus bespoke:** we use the browser's standard pieces (buttons, forms, local storage, the speech API, SVG). The screens and components are **bespoke**: the practice card, coverage ring, timer track, number stepper and the cold call's floating face circles (CSS animation) are all custom, because they are the experience we are testing.
 
 ### C2. Third-party packages and APIs
 
@@ -255,7 +255,7 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 | 4. Keep going until everyone is Confident | A full "Class complete!" card | Controller: `answer` sets `justCompleted`, rule `isComplete` in `app.js`. View: `practiceScreen` in `views.js` | Instructors who end practice within 30 seconds of "Class complete" |
 | 5. **End practice** | A readback: score, names that became Confident, who's still shaky | Controller: `endPractice` in `app.js`. View: `recapView` in `views.js` | Professors who can name the still-shaky students |
 | 6. **Back to roster → All classes** to Today | The class marked Complete with a green check | View: `homeScreen` in `views.js`. Saved by `saveProgress` in `storage.js` | (same as step 4) |
-| 7. **Random cold call** in class | The wheel lands on a student; nobody repeats until everyone's called | View: `coldCallScreen`, `wheelSvg` in `views.js`. Controller: `coldCallGenerate`, `coldCallSpin` in `app.js` | Professors who generate a cold-call list in a week |
+| 7. **Random cold call** in class | A face circle swells and pops, and the name drops into the list; nobody repeats until everyone's called | View: `coldCallScreen`, `coldCallPickScreen`, `ccBubble` in `views.js`. Controller: `coldCallGenerate`, `coldCallBubbles`, `coldCallRun` in `app.js` | Professors who generate a cold-call list in a week |
 
 **Navigation (changed 6 December):** testers found that the Roster and Progress tabs opened whichever class they had used last, so they often landed in the wrong class. We removed the tab bar and the separate Progress page. Navigation now goes class first: Today lists the classes, and each class has one page with its progress at the top ("3 of 12 names confident", the week and the pace), then Practice and Random cold call, then the roster as one list (most missed first, then shaky, not practiced, confident), each name with a short status: "Missed 5×", "Shaky · 1 right", "Not practiced" or "Confident". A button practices just the missed names. Tapping a name pops up a card on the same page with the student's face, name, phonetic spelling and a "Hear it out loud" button. Every page has one way back up ("All classes" or "Back to roster"). A class that is behind pace says so on its row on Today, where the Progress tab's dot used to be. We also renamed the "Sure" status to "Confident", because testers found "names sure" vague. The screenshots below were taken before this change and still show the tab bar.
 
@@ -284,7 +284,7 @@ Two OECs need a moderator watching, because the log can't show them: whether the
 | <img src="screenshots/01-today.png" width="180" alt="Today screen with two classes and their coverage"><br>1. Today: pick a class | <img src="screenshots/02-class.png" width="180" alt="Research Seminar class screen with its roster"><br>Step 1: Research Seminar and its roster | <img src="screenshots/03-practice-setup.png" width="180" alt="Practice setup with mode and round length"><br>Step 2: practice setup |
 | <img src="screenshots/04-practice-easy.png" width="180" alt="Easy Mode question: a face and four names"><br>Step 2: the first face (Easy Mode) | <img src="screenshots/05-practice-easy-missed.png" width="180" alt="A missed answer showing the correct name"><br>Step 3: a miss, with the correct name | <img src="screenshots/06-practice-hard-answered.png" width="180" alt="Hard Mode: two pronunciations and Hear how to say it"><br>Step 3: Hard Mode, answered |
 | <img src="screenshots/07-class-complete.png" width="180" alt="Class complete card"><br>Step 4: Class complete! | <img src="screenshots/08-readback.png" width="180" alt="Session recap with score and coverage"><br>Step 5: the readback | <img src="screenshots/09-today-complete.png" width="180" alt="Today screen with Research Seminar marked Complete"><br>Step 6: Complete on Today |
-| <img src="screenshots/10-cold-call.png" width="180" alt="Cold call wheel landed on a student"><br>Step 7: cold call wheel | <img src="screenshots/11-cold-call-names.png" width="180" alt="Cold call list of three called students"><br>Step 7: the names called | |
+| <img src="screenshots/10-cold-call.png" width="180" alt="Cold call wheel landed on a student (before the floating circles)"><br>Step 7: cold call (old wheel; screenshot to retake) | <img src="screenshots/11-cold-call-names.png" width="180" alt="Cold call list of three called students"><br>Step 7: the names called | |
 
 In the two cold call screenshots the floating Moderator controls button is hidden so it doesn't cover the wheel.
 
