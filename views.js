@@ -106,24 +106,37 @@ function statusBarIcons() {
   </span>`;
 }
 
-/* ---------------- Cold call wheel ---------------- */
+/* ---------------- Cold call bubbles ---------------- */
 
-// The cold call wheel: one slice per student, labeled with initials. The arrow points at the top.
-function wheelSvg(slices, hitId, angle) {
-  const n = slices.length;
-  const fills = [["var(--navy)", "#fff"], ["var(--orange)", "#fff"], ["var(--navy-soft)", "var(--navy)"], ["var(--orange-soft)", "var(--orange-deep)"]];
-  const size = n <= 12 ? 13 : n <= 20 ? 10 : 8;
-  const at = (deg, r) => [100 + r * Math.sin((deg * Math.PI) / 180), 100 - r * Math.cos((deg * Math.PI) / 180)];
-  const parts = slices.map((s, i) => {
-    const [fill, ink] = s.id === hitId ? ["var(--green)", "#fff"] : fills[i % fills.length];
-    const a0 = (i * 360) / n, a1 = ((i + 1) * 360) / n, mid = (a0 + a1) / 2;
-    const [x0, y0] = at(a0, 95), [x1, y1] = at(a1, 95), [tx, ty] = at(mid, 66);
-    const shape = n === 1
-      ? `<circle cx="100" cy="100" r="95" style="fill:${fill}"/>`
-      : `<path d="M100 100 L${x0} ${y0} A95 95 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1} Z" style="fill:${fill}"/>`;
-    return `${shape}<text x="${tx}" y="${ty}" transform="rotate(${mid} ${tx} ${ty})" style="fill:${ink};font-size:${size}px;font-weight:800" text-anchor="middle" dominant-baseline="central">${esc(initials(s.first, s.last))}</text>`;
-  });
-  return `<svg class="cc-wheel" viewBox="0 0 200 200" style="transform:rotate(${angle}deg)" aria-hidden="true">${parts.join("")}<circle cx="100" cy="100" r="14" style="fill:#fff"/></svg>`;
+// One floating face circle on the cold call page. Its place, drift and pulse were chosen at random when the
+// round started (coldCallBubbles in app.js); the negative delay picks the float up where it was, so a
+// re-render doesn't make the circles jump.
+function ccBubble(b, size, elapsed) {
+  const style = [
+    `--x:${b.x}%`, `--y:${b.y}%`, `--size:${size}px`, `--dx:${b.dx}px`, `--dy:${b.dy}px`,
+    `--dur:${b.dur}s`, `--pdur:${b.pdur}s`, `--delay:${(b.delay - elapsed).toFixed(2)}s`,
+  ].join(";");
+  return `<div class="cc-bubble" data-id="${esc(b.student.id)}" style="${style}"><div class="cc-pulse"><span class="cc-face">${avatar(b.student, size)}</span></div></div>`;
+}
+
+// The numbered list of names picked so far; the newest drops in while a round is running.
+function ccPickedRows() {
+  const cc = state.coldCall;
+  return cc.list
+    .slice(0, cc.revealed)
+    .map(
+      (s, i) => `<div class="list-row${cc.spinning && i === cc.revealed - 1 ? " cc-drop" : ""}">
+        <span class="cc-num">${i + 1}</span>${avatar(s, 40)}
+        <p class="row-title grow">${esc(s.fullName)}</p>
+      </div>`
+    )
+    .join("");
+}
+
+function ccPickStatus() {
+  const cc = state.coldCall;
+  const n = cc.list.length;
+  return cc.spinning ? `Picking ${Math.min(cc.revealed + 1, n)} of ${n}…` : `${n} ${n === 1 ? "student" : "students"} called`;
 }
 
 /* ---------------- Screens ---------------- */
@@ -337,18 +350,6 @@ function coldCallScreen() {
           ? `With no replacement, each student can appear only once, so the most is ${max}.`
           : `Only ${left} ${left === 1 ? "student hasn't" : "students haven't"} been called yet. Start over to put everyone back.`
         : `Each student at most once (up to ${max}).`;
-  const rows = cc.list
-    .slice(0, cc.revealed)
-    .map(
-      (s, i) => `<div class="list-row">
-        <span class="cc-num">${i + 1}</span>${avatar(s, 40)}
-        <p class="row-title grow">${esc(s.fullName)}</p>
-      </div>`
-    )
-    .join("");
-  // During a spin the wheel shows that spin's students; otherwise everyone who can still be picked.
-  const wheelSlices = cc.spinning ? cc.slices : cc.replace ? section.roster : coldCallPool(state.activeKey);
-  const landed = cc.revealed > 0 ? cc.list[cc.revealed - 1] : null;
   const off = cc.spinning ? " disabled" : "";
 
   return `${backLink("class", "Back to roster")}
@@ -376,12 +377,33 @@ function coldCallScreen() {
           <span>Called so far: <b>${calledSoFar}</b> of ${total}</span>
           ${calledSoFar > 0 ? `<button class="chip-btn" data-action="coldCallStartOver"${off}>Start over</button>` : ""}
         </div>`}
-    ${wheelSlices.length > 0
-      ? `<div class="cc-wheel-wrap"><span class="cc-pointer" aria-hidden="true"></span>${wheelSvg(wheelSlices, cc.hitId, cc.angle)}</div>`
-      : ""}
-    <p class="cc-landed" role="status">${landed ? `${icon("check", 18, 3)} ${esc(landed.fullName)}` : ""}</p>
-    <button class="btn btn-primary btn-lg" data-action="coldCallGenerate"${total === 0 || allCalled || cc.spinning ? " disabled" : ""}>${cc.spinning ? "Spinning…" : `Spin ${icon("refresh", 20)}`}</button>
-    ${cc.revealed > 0 ? `<div class="card list cc-list">${rows}</div>` : ""}`;
+    <button class="btn btn-primary btn-lg" data-action="coldCallGenerate"${total === 0 || allCalled || cc.spinning ? " disabled" : ""}>Cold call</button>`;
+}
+
+// The cold call picking page: face circles float and pulse, then one at a time a circle swells, pops, and the
+// name drops into the list below. coldCallRun in app.js drives the animation.
+function coldCallPickScreen() {
+  const cc = state.coldCall;
+  const n = cc.bubbles.length;
+  const size = n <= 6 ? 76 : n <= 12 ? 62 : 50;
+  const elapsed = (Date.now() - cc.floatStart) / 1000;
+  const bubbles = cc.bubbles
+    .filter((b) => cc.replace || !cc.popped.includes(b.student.id))
+    .map((b) => ccBubble(b, size, elapsed))
+    .join("");
+  const more = cc.replace || coldCallPool(state.activeKey).length > 0;
+  return `${backLink("coldCall", "Back to cold call")}
+    <p class="eyebrow cc-pick-eyebrow">Random cold call &middot; Section ${state.activeKey}</p>
+    <p id="cc-status" class="cc-pick-status" role="status">${ccPickStatus()}</p>
+    <div class="cc-field" aria-hidden="true">${bubbles}</div>
+    <div id="cc-picked" class="card list cc-list">${ccPickedRows()}</div>
+    ${cc.spinning
+      ? ""
+      : `${more ? "" : '<p class="cc-note">Everyone in this class has been called. Start over on the cold call page to put everyone back.</p>'}
+        <div class="cc-pick-actions">
+          <button class="btn btn-secondary" data-action="go" data-arg="coldCall">Done</button>
+          <button class="btn btn-primary" data-action="coldCallGenerate"${more ? "" : " disabled"}>Pick again ${icon("refresh", 18)}</button>
+        </div>`}`;
 }
 
 function practiceScreen() {

@@ -4,7 +4,7 @@
 const TOTAL_WEEKS = 15;
 const DURATIONS = [1, 5, 10];
 const COLD_CALL_MAX = 30;
-const SPIN_MS = 1600;
+const TEASE_MS = 1600; // the circles tease before the first pick (900 ms before each one after)
 
 /* ---------------- Error reporting ---------------- */
 
@@ -154,12 +154,41 @@ function coldCallMax(key) {
 }
 
 function freshColdCall(count) {
-  return { replace: false, count, list: [], revealed: 0, slices: [], spinning: false, angle: 0, hitId: null };
+  return { replace: false, count, list: [], revealed: 0, bubbles: [], popped: [], floatStart: 0, spinning: false };
 }
 
-function coldCallSpin() {
+// The circles for one round: up to 20 students who could be picked, always including the ones that will be,
+// each with a random place (a loose grid, so they don't pile up), drift, pulse and start time.
+function coldCallBubbles(candidates, list) {
+  const picked = [...new Map(list.map((s) => [s.id, s])).values()];
+  const others = shuffle(candidates.filter((s) => !picked.some((p) => p.id === s.id)));
+  const members = shuffle([...picked, ...others].slice(0, Math.max(20, picked.length)));
+  const cols = Math.ceil(Math.sqrt(members.length));
+  const rows = Math.ceil(members.length / cols);
+  const cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i)).slice(0, members.length);
+  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  return members.map((student, i) => {
+    const c = cells[i] % cols, r = Math.floor(cells[i] / cols);
+    return {
+      student,
+      x: Math.round(((c + 0.5) / cols) * 80 + 10 + rand(-4, 4)),
+      y: Math.round(((r + 0.5) / rows) * 76 + 12 + rand(-4, 4)),
+      dx: Math.round(rand(10, 26) * (Math.random() < 0.5 ? -1 : 1)),
+      dy: Math.round(rand(10, 26) * (Math.random() < 0.5 ? -1 : 1)),
+      dur: +rand(3.5, 6).toFixed(2),
+      pdur: +rand(1.8, 3.2).toFixed(2),
+      delay: +rand(0, 2).toFixed(2),
+    };
+  });
+}
+
+// One pick at a time: tease, then the chosen circle swells in the middle, pops, and its name drops into the list.
+// Works on the page directly (not render()) so the floating circles keep moving smoothly.
+function coldCallRun() {
   const cc = state.coldCall;
-  if (state.tab !== "coldCall" && cc.revealed < cc.list.length) {
+  const here = () => state.tab === "coldCallPick";
+  if (!here() && cc.revealed < cc.list.length) {
+    // Left mid-round: only the names actually shown count as called.
     const unshown = cc.list.slice(cc.revealed).map((s) => s.id);
     if (!cc.replace) {
       const key = state.activeKey;
@@ -167,7 +196,7 @@ function coldCallSpin() {
     }
     cc.list = cc.list.slice(0, cc.revealed);
   }
-  if (state.tab !== "coldCall" || cc.revealed >= cc.list.length) {
+  if (!here() || cc.revealed >= cc.list.length) {
     cc.revealed = cc.list.length;
     cc.spinning = false;
     render();
@@ -175,31 +204,32 @@ function coldCallSpin() {
   }
 
   const target = cc.list[cc.revealed];
-  const n = cc.slices.length;
-  const center = ((cc.slices.findIndex((s) => s.id === target.id) + 0.5) * 360) / n;
-  const jitter = (Math.random() - 0.5) * (360 / n) * 0.6;
-  const want = (((360 - center - jitter) % 360) + 360) % 360;
-  const now = ((cc.angle % 360) + 360) % 360;
-  const next = cc.angle + 3 * 360 + ((want - now + 360) % 360);
-  cc.hitId = null;
-  render();
-
-  const wheel = document.querySelector(".cc-wheel");
-  requestAnimationFrame(() => {
-    wheel.style.transition = `transform ${SPIN_MS}ms cubic-bezier(.17,.67,.2,1)`;
-    wheel.style.transform = `rotate(${next}deg)`;
+  const field = document.querySelector(".cc-field");
+  const bubble = document.querySelector(`.cc-bubble[data-id="${target.id}"]`);
+  const step = (ms, fn) => setTimeout(() => (here() ? fn() : coldCallRun()), ms);
+  if (field) field.classList.add("teasing");
+  step(cc.revealed === 0 ? TEASE_MS : 900, () => {
+    if (field) field.classList.remove("teasing");
+    if (bubble) bubble.classList.add("chosen");
+    step(750, () => {
+      if (bubble) bubble.classList.add("pop");
+      step(330, () => {
+        cc.revealed++;
+        if (bubble) {
+          bubble.classList.remove("chosen", "pop");
+          if (!cc.replace) {
+            cc.popped.push(target.id);
+            bubble.remove();
+          }
+        }
+        const list = document.getElementById("cc-picked");
+        if (list) list.innerHTML = ccPickedRows();
+        const status = document.getElementById("cc-status");
+        if (status) status.textContent = ccPickStatus();
+        step(500, coldCallRun);
+      });
+    });
   });
-
-  cc.angle = next;
-  setTimeout(() => {
-    cc.hitId = target.id;
-    cc.revealed++;
-    render();
-    setTimeout(() => {
-      if (!cc.replace) cc.slices = cc.slices.filter((s) => s.id !== target.id);
-      coldCallSpin();
-    }, 600);
-  }, SPIN_MS);
 }
 
 function formatTime(totalSeconds) {
@@ -505,6 +535,7 @@ const SCREENS = {
   practice: practiceScreen,
   addClass: addClassScreen,
   coldCall: coldCallScreen,
+  coldCallPick: coldCallPickScreen,
 };
 
 let lastRenderedTab = null;
@@ -535,7 +566,7 @@ function go(tab) {
   if (tab === "addClass") state.addClass = { picked: firstOpenCourse(), query: "" };
   if (tab === "sectionMenu" && state.tab !== "sectionMenu") state.fit = { minutes: "", note: "", ok: true };
   if (tab === "practice") startPractice(state.duration);
-  if (tab === "coldCall" && state.tab !== "coldCall") {
+  if (tab === "coldCall" && state.tab !== "coldCall" && state.tab !== "coldCallPick") {
     state.coldCall = freshColdCall(Math.max(1, Math.min(5, coldCallPool(state.activeKey).length)));
   }
   state.tab = tab;
@@ -599,29 +630,33 @@ const ACTIONS = {
     const cc = state.coldCall;
     const key = state.activeKey;
     if (cc.spinning) return;
+    let candidates;
     if (cc.replace) {
-      cc.slices = activeSection().roster;
-      cc.list = coldCallList(cc.slices, cc.count, true);
+      candidates = activeSection().roster;
+      cc.list = coldCallList(candidates, cc.count, true);
     } else {
       const pool = coldCallPool(key);
       if (pool.length === 0) return;
-      cc.slices = pool;
+      candidates = pool;
       cc.list = coldCallList(pool, cc.count, false);
       state.coldCalled[key] = [...(state.coldCalled[key] || []), ...cc.list.map((s) => s.id)];
       cc.count = Math.max(1, Math.min(cc.count, coldCallMax(key)));
     }
     logEvent("cold_call", { section: key, mode: cc.replace ? "replacement" : "no replacement", names: cc.list.length });
     const animate = typeof window.matchMedia === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cc.bubbles = coldCallBubbles(candidates, cc.list);
+    cc.popped = [];
+    cc.floatStart = Date.now();
     cc.revealed = animate ? 0 : cc.list.length;
-    cc.hitId = null;
-    if (!animate) return render();
-    cc.spinning = true;
-    coldCallSpin();
+    cc.spinning = animate;
+    state.tab = "coldCallPick";
+    render();
+    if (animate) coldCallRun();
   },
   coldCallStartOver: () => {
     if (state.coldCall.spinning) return;
     state.coldCalled[state.activeKey] = [];
-    Object.assign(state.coldCall, { list: [], revealed: 0, slices: [], hitId: null });
+    Object.assign(state.coldCall, { list: [], revealed: 0, bubbles: [], popped: [] });
     render();
   },
   resync: () => {
