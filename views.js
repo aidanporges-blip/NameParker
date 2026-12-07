@@ -416,13 +416,14 @@ function practiceScreen() {
   if (!p.ended) {
     html += `<div class="session-stats">
         <span>Class size<b>${section.roster.length}</b></span>
-        <span class="grow">This session<b class="${p.score.total ? "" : "dim"}">${p.score.correct}/${p.score.total}</b></span>
-        ${p.duration !== null
-          ? `<span id="timer" class="timer${p.secondsLeft <= 10 ? " low" : ""}">${icon("clock", 17)} <span id="timer-text">${formatTime(p.secondsLeft)} left</span></span>`
-          : ""}
+        <span>This session<b class="${p.score.total ? "" : "dim"}">${p.score.correct}/${p.score.total}</b></span>
       </div>`;
+    // Timed rounds: the progress bar with the time left at its end, like a countdown meter.
     if (p.duration !== null) {
-      html += `<div class="track"><span id="track-fill" style="width:${(1 - p.secondsLeft / (p.duration * 60)) * 100}%"></span></div>`;
+      html += `<div class="track-row">
+          <div class="track"><span id="track-fill" style="width:${(1 - p.secondsLeft / (p.duration * 60)) * 100}%"></span></div>
+          <span id="timer" class="timer${p.secondsLeft <= 10 ? " low" : ""}">${icon("clock", 17)} <span id="timer-text">${formatTime(p.secondsLeft)} left</span></span>
+        </div>`;
     }
   }
   html += `</div>`;
