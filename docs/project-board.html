@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Guess hoo? Project Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,7 +112,7 @@ nav.tabs button:hover { color: var(--ink) }
       <p class="updated">From the auditor review to now</p>
     </div>
     <div class="stats" aria-label="Summary">
-      <div class="stat"><b>21</b><span>done since audit</span></div>
+      <div class="stat"><b>24</b><span>done since audit</span></div>
       <div class="stat"><b>0</b><span>in progress</span></div>
       <div class="stat"><b>11</b><span>in final backlog</span></div>
       <div class="stat"><b>2</b><span>not doing</span></div>
@@ -134,30 +135,6 @@ nav.tabs button:hover { color: var(--ink) }
       <div class="col" aria-label="Final backlog">
         <div class="col-head"><h2><span class="dot" style="background:var(--accent)"></span>Final backlog</h2><span class="count">11</span></div>
         <p class="col-note">Proposed for the Final Submission, in priority order. Owners to be picked at the team meeting.</p>
-
-        <article class="card">
-          <div class="chips"><span class="chip must">Must</span><span class="chip size">S</span></div>
-          <h3>Add when we tested and what each professor did to A4</h3>
-          <p>A4 now says three professors used an earlier prototype and that the rebuilt Hard Mode is untested. It still doesn't say when the sessions were or what each professor did.</p>
-          <p class="why"><b>Why it matters:</b> The audit marked A4 "needs some work" for exactly this: the table of surprises is stronger than the description of the sessions behind it.</p>
-          <div class="dod"><b>Done when:</b> A4 gives the dates and one line per professor on what they did, in the notes and the Google Doc.</div>
-        </article>
-
-        <article class="card">
-          <div class="chips"><span class="chip must">Must</span><span class="chip size">M</span></div>
-          <h3>Second round of usability sessions</h3>
-          <p>The "next round" from A4: retest the changes with new professors, with Export log on, and run each CSV through the OEC report. First on the list: the rebuilt Hard Mode and the "Class complete!" card, neither tested with professors yet (audit recommendation 3).</p>
-          <p class="why"><b>Why it matters:</b> One round of sessions drove most of our changes, and we haven't yet checked whether those changes actually helped professors.</p>
-          <div class="dod"><b>Done when:</b> at least 3 sessions are run, and the findings and OEC numbers are in A4 and D1.</div>
-        </article>
-
-        <article class="card">
-          <div class="chips"><span class="chip must">Must</span><span class="chip size">L</span></div>
-          <h3>Week-one activation test with real instructors (hypothesis 1)</h3>
-          <p>Give instructors the live app for a week and count who finishes setup and starts three rounds. The audit's top recommendation.</p>
-          <p class="why"><b>Why it matters:</b> Everything else rests on whether instructors come back on their own, and three moderated sessions can't show that.</p>
-          <div class="dod"><b>Done when:</b> at least 5 instructors have had a week, and the activation rate is compared with the 40% / 50% line in A1.</div>
-        </article>
 
         <article class="card">
           <div class="chips"><span class="chip should">Should</span><span class="chip size">M</span></div>
@@ -200,6 +177,21 @@ nav.tabs button:hover { color: var(--ink) }
         </article>
 
         <article class="card">
+          <div class="chips"><span class="chip should">Should</span><span class="chip size">S</span></div>
+          <h3>Remove a class from my classes</h3>
+          <p>A class can be added from Canvas but never removed, so old or mistaken sections pile up on the home screen. Ask to confirm first, since removing a class deletes its progress on the device; the course then shows up again in Add a class.</p>
+          <p class="why"><b>Why it matters:</b> Removing a class is the natural other half of &ldquo;Add a class&rdquo;, and the home screen should only show the sections someone teaches now.</p>
+          <div class="dod"><b>Done when:</b> a story with GWT scenarios (remove with confirm, cancel, reload, add back, remove the last class) is in stories.md, and a first version is merged with tests.</div>
+        </article>
+
+        <article class="card">
+          <div class="chips"><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/issues/28" target="_blank" rel="noopener">Issue #28</a></div>
+          <h3>Do a live test with the hard mode</h3>
+          <p>See whether the rebuilt Hard Mode (pick the right pronunciation instead of typing) gets the outcome we want with real professors.</p>
+          <span class="meta">No priority or size set yet</span>
+        </article>
+
+        <article class="card">
           <div class="chips"><span class="chip could">Could</span><span class="chip size">S</span></div>
           <h3>Test 2- and 3-minute rounds against Fit my time</h3>
           <p>With 1, 5 and 10 only, "I have 4 minutes" gives a 1-minute round, which may leave most of the gap unused.</p>
@@ -222,7 +214,15 @@ nav.tabs button:hover { color: var(--ink) }
           <p class="why"><b>Why it matters:</b> "Behind pace" is only right if someone moves the slider every week, and a wrong warning teaches instructors to ignore it.</p>
           <div class="dod"><b>Done when:</b> "Behind pace" follows the calendar, with a test for the first and last week.</div>
         </article>
-      </div>
+         <article class="card">
+          <div class="chips"><span class="chip could">Could</span><span class="chip size">M</span></div>
+          <h3>Notes on a student's card</h3>
+          <p>When a professor opens a student's card, let them jot a short note (&ldquo;sits front left, goes by Sam&rdquo;) as a memory hook. Saved on the device only, through storage.js, and never sent to the team Sheet.</p>
+          <p class="why"><b>Why it matters:</b> A personal detail is one of the strongest ways to remember a name, and the student card is already where a professor looks at one student.</p>
+          <div class="dod"><b>Done when:</b> a story with GWT scenarios (add, edit, clear; survives reload; never in the session log) is in stories.md, and a first version is merged with tests.</div>
+        </article>
+
+     </div>
 
       <div class="col" aria-label="In progress">
         <div class="col-head"><h2><span class="dot" style="background:var(--warn)"></span>In progress</h2><span class="count">0</span></div>
@@ -230,7 +230,7 @@ nav.tabs button:hover { color: var(--ink) }
       </div>
 
       <div class="col" aria-label="Done since the audit">
-        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">21</span></div>
+        <div class="col-head"><h2><span class="dot" style="background:var(--good)"></span>Done since the audit</h2><span class="count">24</span></div>
         <p class="col-note">Each one merged with both required checks green.</p>
 
         <article class="card">
@@ -378,6 +378,27 @@ nav.tabs button:hover { color: var(--ink) }
           <h3>OEC report from the session log</h3>
           <p>npm run oec turns an exported log or the Sheet's CSV into the OEC numbers. Unit and integration tests run in CI; D1 shows an example on made-up data until real sessions come in.</p>
           <span class="meta">D1, A3</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><span class="chip must">Was Must</span></div>
+          <h3>A4: when we tested and what each professor did</h3>
+          <p>Marked done on the live board.</p>
+          <span class="meta">A4</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><span class="chip must">Was Must</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/39" target="_blank" rel="noopener">PR #39</a></div>
+          <h3>Second round of usability sessions</h3>
+          <p>Sessions run with the session log on. The real OEC numbers from the team Sheet (13 devices, 20 rounds, 122 answers) are in D1.</p>
+          <span class="meta">A4, D1</span>
+        </article>
+
+        <article class="card">
+          <div class="chips"><span class="chip done">Done</span><span class="chip must">Was Must</span><a class="chip ref" href="https://github.com/aidanporges-blip/NameParker/pull/39" target="_blank" rel="noopener">PR #39</a></div>
+          <h3>Week-one activation measured (hypothesis 1)</h3>
+          <p>The Sheet's OEC summary tab counts it: 2 of 11 devices (18%) started three rounds in their first week, against the 40% line. These were the team's and recruited testers' devices, not a pilot cohort, so it shows the measurement works rather than settling hypothesis 1.</p>
+          <span class="meta">A1, D1</span>
         </article>
 
         <p class="earlier">Before the audit: PRs #1 to #10 (class complete, readback, fit my time, cold call, automated tests and the deliberate break).</p>
