@@ -108,14 +108,10 @@ function statusBarIcons() {
 
 /* ---------------- Cold call bubbles ---------------- */
 
-// One floating face circle on the cold call page. Its place, drift and pulse were chosen at random when the
-// round started (coldCallBubbles in app.js); the negative delay picks the float up where it was, so a
-// re-render doesn't make the circles jump.
-function ccBubble(b, size, elapsed) {
-  const style = [
-    `--x:${b.x}%`, `--y:${b.y}%`, `--size:${size}px`, `--dx:${b.dx}px`, `--dy:${b.dy}px`,
-    `--dur:${b.dur}s`, `--pdur:${b.pdur}s`, `--delay:${(b.delay - elapsed).toFixed(2)}s`,
-  ].join(";");
+// One floating face circle on the cold call page. It starts at its random spot (coldCallBubbles in app.js);
+// after that the float loop (ccFloatStart in app.js) moves it around the field.
+function ccBubble(b, size) {
+  const style = `--size:${size}px;transform:translate(calc(${b.x / 100} * var(--field-w) - ${size / 2}px), calc(${b.y / 100} * 340px - ${size / 2}px))`;
   return `<div class="cc-bubble" data-id="${esc(b.student.id)}" style="${style}"><div class="cc-pulse"><span class="cc-face">${avatar(b.student, size)}</span></div></div>`;
 }
 
@@ -386,10 +382,9 @@ function coldCallPickScreen() {
   const cc = state.coldCall;
   const n = cc.bubbles.length;
   const size = n <= 6 ? 76 : n <= 12 ? 62 : 50;
-  const elapsed = (Date.now() - cc.floatStart) / 1000;
   const bubbles = cc.bubbles
     .filter((b) => cc.replace || !cc.popped.includes(b.student.id))
-    .map((b) => ccBubble(b, size, elapsed))
+    .map((b) => ccBubble(b, size))
     .join("");
   const more = cc.replace || coldCallPool(state.activeKey).length > 0;
   return `${backLink("coldCall", "Back to cold call")}

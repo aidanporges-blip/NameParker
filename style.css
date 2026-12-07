@@ -153,21 +153,17 @@ p,h1,h2,h3{margin:0}
 .cc-list{margin-top:16px}
 .cc-called{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;margin:-8px 2px 16px;font-size:13px;color:var(--muted)}
 .cc-called b{color:var(--ink)}
-/* Cold call picking page: floating face circles. Three layers, so the moves don't fight: the bubble drifts,
-   .cc-pulse grows and shrinks (and swells and pops when chosen), .cc-face wiggles while teasing. */
+/* Cold call picking page: floating face circles. The float loop in app.js moves each .cc-bubble (transform)
+   and grows and shrinks its .cc-pulse; CSS only does the chosen ring and the pop. */
 .cc-pick-eyebrow{margin:4px 2px 2px}
 .cc-pick-status{margin:0 2px 8px;font-size:20px;font-weight:800;color:var(--ink)}
-.cc-field{position:relative;height:340px;margin:0 -8px;overflow:hidden;border-radius:var(--r-lg);background:radial-gradient(circle at 50% 50%,#fff 0,var(--bg,#F4F6FA) 75%)}
-.cc-bubble{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);margin:calc(var(--size) / -2) 0 0 calc(var(--size) / -2);animation:cc-drift var(--dur) ease-in-out var(--delay) infinite alternate;transition:left .7s cubic-bezier(.3,.8,.3,1),top .7s cubic-bezier(.3,.8,.3,1)}
-.cc-pulse{width:100%;height:100%;border-radius:50%;box-shadow:0 6px 16px -6px rgba(20,33,61,.35);animation:cc-pulse var(--pdur) ease-in-out var(--delay) infinite;transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+.cc-field{--field-w:100cqw;container-type:inline-size;position:relative;height:340px;margin:0 -8px;overflow:hidden;border-radius:var(--r-lg);background:radial-gradient(circle at 50% 50%,#fff 0,#F4F6FA 75%)}
+.cc-bubble{position:absolute;left:0;top:0;width:var(--size);height:var(--size);will-change:transform}
+.cc-pulse{width:100%;height:100%;border-radius:50%;box-shadow:0 6px 16px -6px rgba(20,33,61,.35);will-change:transform}
 .cc-face{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}
 .cc-face>*{border:3px solid #fff;border-radius:50%;box-sizing:border-box}
-@keyframes cc-drift{0%{transform:translate(0,0)}33%{transform:translate(var(--dx),calc(var(--dy) * -1))}66%{transform:translate(calc(var(--dx) * -.6),var(--dy))}100%{transform:translate(calc(var(--dx) * .4),calc(var(--dy) * .5))}}
-@keyframes cc-pulse{0%,100%{transform:scale(.85)}50%{transform:scale(1.15)}}
-.cc-field.teasing .cc-face{animation:cc-wiggle .22s ease-in-out infinite alternate}
-@keyframes cc-wiggle{from{transform:rotate(-9deg) scale(1.06)}to{transform:rotate(9deg) scale(.94)}}
-.cc-bubble.chosen{left:50%;top:50%;animation:none;z-index:5}
-.cc-bubble.chosen .cc-pulse{animation:none;transform:scale(2.2);box-shadow:0 0 0 4px var(--orange),0 14px 30px -8px rgba(229,114,0,.6)}
+.cc-bubble.chosen{z-index:5}
+.cc-bubble.chosen .cc-pulse{box-shadow:0 0 0 3px var(--orange),0 14px 30px -8px rgba(229,114,0,.6)}
 .cc-bubble.pop .cc-pulse{animation:cc-pop .33s ease-out forwards}
 @keyframes cc-pop{from{transform:scale(2.2);opacity:1}to{transform:scale(3.1);opacity:0}}
 .cc-bubble.pop::after{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid var(--orange);animation:cc-burst .4s ease-out forwards}
@@ -177,7 +173,7 @@ p,h1,h2,h3{margin:0}
 @keyframes cc-drop{from{transform:translateY(-36px);opacity:0}}
 .cc-pick-actions{display:flex;gap:10px;margin-top:16px}
 .cc-pick-actions .btn{flex:1}
-@media (prefers-reduced-motion:reduce){.cc-bubble,.cc-pulse,.cc-face,.cc-drop{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.cc-drop,.cc-bubble.pop .cc-pulse,.cc-bubble.pop::after{animation:none!important}}
 .cc-num{width:20px;text-align:right;font-weight:700;color:var(--muted);flex-shrink:0}
 
 /* Practice */
