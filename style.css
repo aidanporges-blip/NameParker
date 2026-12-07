@@ -181,15 +181,10 @@ p,h1,h2,h3{margin:0}
 .session-title{font-size:16px;font-weight:700}
 .timer{display:inline-flex;align-items:center;gap:5px;background:var(--orange-soft);color:var(--orange);font-weight:700;font-size:14px;padding:6px 10px;border-radius:12px;font-variant-numeric:tabular-nums;flex-shrink:0}
 .timer.low{background:var(--red-soft);color:var(--red)}
-.track{height:8px;border-radius:8px;background:var(--soft);margin-top:12px;overflow:hidden}
+.track-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.track{flex:1;height:8px;border-radius:8px;background:var(--soft);overflow:hidden}
 .track>span{display:block;height:100%;background:var(--orange);border-radius:8px;transition:width 1s linear}
-.session-stats{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;white-space:nowrap;margin-top:10px;font-size:13px;color:var(--muted)}
-/* "This session" keeps its full width, so on a very narrow screen the timer wraps to its own line (right-aligned)
-   instead of sliding over the score. */
-.session-stats .grow{flex:1 0 auto}
-/* Room for a two-digit score from the start, so the timer doesn't jump to a new line partway through a session. */
-.session-stats .grow b{display:inline-block;min-width:3.4em;font-variant-numeric:tabular-nums}
-.session-stats .timer{margin-left:auto}
+.session-stats{display:flex;align-items:center;gap:14px;white-space:nowrap;margin-top:10px;font-size:13px;color:var(--muted)}
 .session-card .eyebrow{margin-bottom:3px}
 .session-stats b{color:var(--ink);font-size:15px;margin-left:4px}
 .session-stats b.dim{color:var(--faint)}
