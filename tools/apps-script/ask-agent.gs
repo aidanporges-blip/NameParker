@@ -16,7 +16,7 @@
  *      Approve the permissions it asks for (external requests, and reading the session log Sheet).
  *   5. Copy the web app URL (ends in /exec) into ASK_AGENT_URL in storage.js.
  *
- * Request:  POST, body text/plain JSON {"question": "..."}
+ * Request:  POST, body text/plain JSON {"question": "...", "lang": "en" | "es"}  (lang is optional; default "en")
  * Reply:    {"ok": true, "answer": "..."}  or  {"ok": false, "error": "..."}
  *
  * Limits, because the URL is public and every question costs money (about 2-5 cents):
@@ -48,6 +48,7 @@ const INSTRUCTIONS = [
   "If it helps, name the one file where the answer lives (for example views.js or docs/design-notes.md).",
   "The design notes and README are below. For anything else, use the tools: list the repo's files, read a file, or get the live OEC numbers from the session log.",
   "If the repo and the numbers don't settle it, say you don't know rather than guess.",
+  "Reply in the language the question is asked in, unless told otherwise below. Keep file and function names as they are.",
   "All student data in the app is fake. Never ask for or repeat a real student's name."
 ].join("\n");
 
@@ -78,6 +79,7 @@ function doPost(e) {
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     const question = String(body.question || "").trim();
+    const lang = body.lang === "es" ? "es" : "en";
     if (!question) return reply({ ok: false, error: "Type a question first." });
     if (question.length > MAX_QUESTION) {
       return reply({ ok: false, error: "Keep questions under " + MAX_QUESTION + " characters." });
@@ -85,7 +87,7 @@ function doPost(e) {
     if (!takeDailySlot()) {
       return reply({ ok: false, error: "The agent has answered its " + DAILY_LIMIT + " questions for today. Try again tomorrow." });
     }
-    return reply({ ok: true, answer: ask(question) });
+    return reply({ ok: true, answer: ask(question, lang) });
   } catch (err) {
     console.error(err);
     return reply({ ok: false, error: "Something went wrong asking the agent. Try again in a minute." });
@@ -96,7 +98,7 @@ function doGet() {
   return reply({ ok: true, info: "Guess hoo? ask agent. POST {\"question\": \"...\"}." });
 }
 
-function ask(question) {
+function ask(question, lang) {
   const key = PropertiesService.getScriptProperties().getProperty("ANTHROPIC_API_KEY");
   if (!key) throw new Error("ANTHROPIC_API_KEY is not set in Script Properties.");
 
@@ -109,6 +111,10 @@ function ask(question) {
       cache_control: { type: "ephemeral" }
     }
   ];
+  // After the cached block, so switching language doesn't lose the cache.
+  if (lang === "es") {
+    system.push({ type: "text", text: "Answer in simple, natural Spanish, whatever language the question is in." });
+  }
   const messages = [{ role: "user", content: question }];
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {

@@ -52,7 +52,7 @@ test("asking posts only the question as text/plain and shows the answer", async 
   assert.equal(f[0].opts.method, "POST");
   assert.equal(f[0].opts.headers["Content-Type"], "text/plain");
   assert.equal(f[0].opts.mode, undefined, "the app must be able to read the reply, so no no-cors");
-  assert.equal(JSON.stringify(f[0].body), JSON.stringify({ question: "How do missed names work?" }), "only the trimmed question is sent");
+  assert.equal(JSON.stringify(f[0].body), JSON.stringify({ question: "How do missed names work?", lang: "en" }), "only the trimmed question and the answer language are sent");
   assert.equal(run("state.ask.busy"), false);
   assert.match(run("moderatorPanel()"), /Missed names come back within two questions\./);
 });
@@ -87,4 +87,23 @@ test("empty and over-long questions never leave the phone", async () => {
   assert.equal((await run(`askAgent("x".repeat(501))`)).ok, false);
   assert.equal((await run(`askAgent("x".repeat(500))`)).ok, true);
   assert.equal(run("__fetches.length"), 1);
+});
+
+test("the agent answers in English unless Español is picked", async () => {
+  const run = setup();
+  run("ACTIONS.toggleAsk()");
+  assert.match(run("moderatorPanel()"), /data-arg="en" aria-pressed="true">English/);
+  await run(`askAgent("hi")`);
+  assert.equal(run("__fetches[0].body.lang"), "en");
+});
+
+test("picking Español sends lang es and is remembered on this phone", async () => {
+  const run = setup();
+  run(`ACTIONS.toggleAsk(); ACTIONS.setAskLang("es");`);
+  assert.match(run("moderatorPanel()"), /data-arg="es" aria-pressed="true">Español/);
+  await run(`askAgent("¿Cómo funciona?")`);
+  assert.equal(run("__fetches[0].body.lang"), "es");
+  assert.equal(run(`window.localStorage.getItem("guess-hoo-ask-lang-v1")`), "es");
+  run(`ACTIONS.setAskLang("en")`);
+  assert.equal(run("askLang()"), "en");
 });

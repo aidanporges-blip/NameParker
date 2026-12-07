@@ -271,6 +271,23 @@ function sendSessionPhoto(dataUrl) {
    Only the question text leaves the phone: no device ID, no log, no student data. */
 
 // The ask-agent Apps Script web app address (Deploy → Manage deployments); "" turns the Ask box off.
+// The language the agent answers in on this phone: "en" or "es". Saved, so a Spanish speaker sets it once.
+const ASK_LANG_KEY = "guess-hoo-ask-lang-v1";
+function askLang() {
+  try {
+    return window.localStorage.getItem(ASK_LANG_KEY) === "es" ? "es" : "en";
+  } catch (e) {
+    return "en";
+  }
+}
+function setAskLang(lang) {
+  try {
+    window.localStorage.setItem(ASK_LANG_KEY, lang === "es" ? "es" : "en");
+  } catch (e) {
+    // Storage blocked (private window): the choice lasts until the page is closed.
+  }
+}
+
 let ASK_AGENT_URL = "https://script.google.com/macros/s/AKfycbwBdjErIQ7jbR8ZQlZXKMJiElPSkM1OQd6C3sjNYXvCmAAzmq-zOScx2X4AUfLbktzuhQ/exec";
 const ASK_MAX_CHARS = 500;
 
@@ -287,7 +304,7 @@ function askAgent(question) {
   if (!q) return Promise.resolve({ ok: false, error: "Type a question first." });
   if (q.length > ASK_MAX_CHARS) return Promise.resolve({ ok: false, error: `Keep questions under ${ASK_MAX_CHARS} characters.` });
   if (!canAsk()) return Promise.resolve({ ok: false, error: "The Ask agent isn't set up on this copy of the app." });
-  return fetch(ASK_AGENT_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ question: q }) })
+  return fetch(ASK_AGENT_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ question: q, lang: askLang() }) })
     .then((res) => res.json())
     .then((data) => (data && data.ok && data.answer
       ? { ok: true, answer: String(data.answer) }

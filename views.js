@@ -598,7 +598,12 @@ function askSection() {
     return `<p class="mod-label">Ask about Guess hoo?</p>
       <button class="mod-reset" data-action="toggleAsk">Ask a question</button>`;
   }
+  const lang = askLang();
   return `<p class="mod-label">Ask about Guess hoo?</p>
+    <div class="ask-lang" role="group" aria-label="Answer language">
+      <button type="button" data-action="setAskLang" data-arg="en" aria-pressed="${lang === "en"}">English</button>
+      <button type="button" data-action="setAskLang" data-arg="es" aria-pressed="${lang === "es"}">Español</button>
+    </div>
     <form data-form="ask" class="ask-form">
       <textarea id="ask-question" rows="3" maxlength="${ASK_MAX_CHARS}" placeholder="e.g. How does the app pick which name comes next?" aria-label="Your question"${ask.busy ? " disabled" : ""}>${esc(ask.question)}</textarea>
       <button class="mod-reset" type="submit"${ask.busy ? " disabled" : ""}>${ask.busy ? "Looking that up…" : "Ask"}</button>

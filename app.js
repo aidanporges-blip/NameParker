@@ -754,6 +754,10 @@ const ACTIONS = {
     dismissSendNotice();
     render();
   },
+  setAskLang: (lang) => {
+    setAskLang(lang);
+    render();
+  },
   toggleAsk: () => {
     state.ask.open = !state.ask.open;
     render();
