@@ -201,7 +201,7 @@ function ccFloatStart() {
     let p = ccFloat.pos.get(id);
     if (!p) {
       const b = state.coldCall.bubbles.find((x) => x.student.id === id);
-      const heading = Math.random() * 2 * Math.PI, speed = 28 + Math.random() * 26;
+      const heading = Math.random() * 2 * Math.PI, speed = 12 + Math.random() * 10;
       p = { x: (b.x / 100) * W, y: (b.y / 100) * H, vx: Math.cos(heading) * speed, vy: Math.sin(heading) * speed,
             phase: Math.random() * 2 * Math.PI, pf: 1.4 + Math.random() * 1.2, s: 1 };
       ccFloat.pos.set(id, p);
@@ -237,7 +237,7 @@ function ccFloatStart() {
       const turn = (Math.random() - 0.5) * 3 * dt;
       const c = Math.cos(turn), s = Math.sin(turn);
       [p.vx, p.vy] = [p.vx * c - p.vy * s, p.vx * s + p.vy * c];
-      const k = 1 + 2.6 * e;
+      const k = 1 + 1.5 * e;
       p.x += p.vx * k * dt;
       p.y += p.vy * k * dt;
       const m = it.r * 1.2; // room for the pulse, so circles aren't cut off at the edge
