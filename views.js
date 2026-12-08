@@ -167,7 +167,7 @@ function homeScreen() {
       </div>
       ${rotunda()}
     </section>
-    ${(canSend() || canSendPhoto()) && !sendNoticeSeen() ? sendNotice() : ""}
+    ${canSend() && !sendNoticeSeen() ? sendNotice() : ""}
     <div class="section-head"><h2 class="h2">Your classes</h2><span class="meta">${keys.length} sections</span></div>
     <div class="card list">${rows}</div>
     <button class="add-row" data-action="go" data-arg="addClass">${icon("plus", 18, 2.6)} Add a class</button>`;
@@ -494,18 +494,11 @@ function practiceScreen() {
   return html;
 }
 
-// Shown once on Today: tells the tester what the app sends, and (when set up) offers the session photo.
-// This card is the photo's consent, so taking the photo from here opens the camera straight away.
+// Shown once on Today: tells the tester that this test version sends anonymous usage, and how to turn it off.
 function sendNotice() {
-  const photo = canSendPhoto();
-  const parts = [];
-  if (canSend()) parts.push("This test version sends anonymous usage to the Guess hoo team — what you tap and how long it takes, never student names. You can turn that off in Moderator controls.");
-  if (photo) parts.push("We'd also like to take a photo of <b>you</b>, so the team remembers who we tested. The photo is not anonymous, and is never of a student. Take one?");
-  return `<div class="nudge${photo ? " nudge-consent" : ""}" role="status">
-    <div class="grow"><p class="nudge-title">Before you start</p><p class="nudge-sub">${parts.join(" ")}</p></div>
-    ${photo
-      ? `<div class="consent-actions"><button type="button" class="chip-btn" data-action="declinePhotoWithGag">No</button><button type="button" class="chip-btn solid" data-action="photoFromNotice">Yes</button></div>`
-      : `<button type="button" class="chip-btn solid" data-action="dismissSendNotice">OK</button>`}
+  return `<div class="nudge" role="status">
+    <div class="grow"><p class="nudge-title">Before you start</p><p class="nudge-sub">This test version sends anonymous usage to the Guess hoo team — what you tap and how long it takes, never student names. You can turn that off in Moderator controls.</p></div>
+    <button type="button" class="chip-btn solid" data-action="dismissSendNotice">OK</button>
   </div>`;
 }
 
