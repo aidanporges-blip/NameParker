@@ -239,32 +239,6 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
   });
 }
 
-/* ---------------- Session photo (for moderated usability sessions) ----------------
-   A photo of the participant (the person testing the app), taken by the moderator with the participant's
-   consent, sent to the team's "Guess hoo? session photos" Drive folder through a separate Apps Script
-   (tools/apps-script/photo-receiver.gs). This is NOT anonymous and is kept apart from the session log:
-   it has its own consent and its own Drive folder. Never a photo of a student. */
-
-// The photo Apps Script web app address (Deploy → Manage deployments); set to "" to turn the photo feature off.
-let PHOTO_SEND_URL = "https://script.google.com/macros/s/AKfycbwL6afmj4loB8tY8GwRVCXkYHzYbZbVRTX5TCqp_mfAXP50oGt42s7ARqGMh2PgKXtU/exec";
-
-// True if the photo feature is set up (an address is set and this isn't an automated test).
-function canSendPhoto() {
-  const automated = typeof navigator === "undefined" || navigator.webdriver === true;
-  return PHOTO_SEND_URL !== "" && !automated;
-}
-
-// Sends one photo (a "data:image/..." URL) to the Drive folder, tagged with the device and visit IDs.
-// Returns a promise that resolves true on a sent request. no-cors, so the app can't read the result;
-// the moderator confirms the photo saved by opening the Drive folder.
-function sendSessionPhoto(dataUrl) {
-  if (!canSendPhoto() || typeof fetch !== "function") return Promise.resolve(false);
-  const body = JSON.stringify({ device: sendSettings().device, session: SEND_SESSION, image: dataUrl });
-  return fetch(PHOTO_SEND_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body })
-    .then(() => true)
-    .catch(() => false); // offline or blocked; the moderator can try again
-}
-
 /* ---------------- Ask about Guess hoo? (moderator panel agent) ----------------
    Sends a moderator's question about the product to a separate Apps Script (tools/apps-script/ask-agent.gs),
    which asks Claude using the public repo and the OEC totals, and returns a short plain-language answer.
