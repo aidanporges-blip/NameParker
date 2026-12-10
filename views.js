@@ -275,6 +275,7 @@ function progressCard(section) {
   const expected = Math.round((state.week / TOTAL_WEEKS) * 100);
   const pace = done
     ? '<b class="done-word">Class complete</b>'
+    : !isStarted(section) ? "Not started"
     : isBehindPace(section) ? '<b class="behind-word">Behind pace</b>'
     : coverage > expected + 5 ? '<b class="done-word">Ahead of pace</b>' : "On pace";
   return `<div class="card prog-card">

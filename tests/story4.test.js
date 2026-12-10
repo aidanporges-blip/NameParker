@@ -81,7 +81,7 @@ console.log(`Scenario 1 (missed name back within two questions): ${passed1}/${TR
 failures.forEach((f) => console.log("  failed:", JSON.stringify(f)));
 
 /* Scenario 2: Only one student left to practice.
-   Everyone in Section E is "Sure" except one "Shaky" student; missing them brings them straight back. */
+   Everyone in Section E is "Confident" except one "Shaky" student; missing them brings them straight back. */
 let passed2 = false;
 let detail = "";
 try {

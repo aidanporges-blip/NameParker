@@ -349,7 +349,14 @@ function fitDuration(text) {
   };
 }
 
+// A class is started once any of its names has been answered. Before that it gets no pace verdict,
+// so a class nobody has practiced yet isn't flagged "Behind pace" on day one.
+function isStarted(section) {
+  return !!section && section.roster.some((s) => s.status !== "new" || s.missedCount > 0);
+}
+
 function isBehindPace(section = activeSection()) {
+  if (!isStarted(section)) return false;
   const cov = coverageOf(section);
   const expected = Math.round((state.week / TOTAL_WEEKS) * 100);
   return cov < expected - 5;
