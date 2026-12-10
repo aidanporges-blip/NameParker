@@ -4,7 +4,7 @@ Team NameParker: Aidan, Zander, Ximena, Colin, Ashby. Live app: https://aidanpor
 
 These notes pull together the product intent, how the app is built, and how changes reach users. They follow the order the course auditor uses. Sources: the product brief (`Product Brief/…Guess_hoo_Product_Brief To Date.docx.pdf`), `Product Brief/stories.md`, the product charter, the team's usability testing notes, the code, and the pull request write-ups in `docs/pull-requests/`. Where something has not been decided or measured yet, it says so.
 
-A note on names: **Guess hoo?** is the product. **NameParker** (or Name Parker) is the team and the repository. The early charter describes a "web application that uses AI" with live Canvas import; the product as built is a **mobile web app** (it runs in a phone browser) with **simulated** Canvas data and no AI in the app itself.
+A note on names: **Guess hoo?** is the product. **NameParker** (or Name Parker) is the team and the repository. The early charter describes a "web application that uses AI" with live Canvas import; the product as built is a **mobile web app** (it runs in a phone browser) with **simulated** Canvas data, and the practice itself uses no AI. The one AI feature is the "Ask about Guess hoo?" agent in Moderator controls (C2, C3), which we added so the team could get answers about the app while running tests with users. An AI practice coach for professors is a good fit (hypothesis 2), but we chose not to build it fully in this version; we are testing it by hand first (A1). We still wanted to experiment with integrating AI, and the moderator panel let us do that without changing the professor's drill.
 
 ---
 
