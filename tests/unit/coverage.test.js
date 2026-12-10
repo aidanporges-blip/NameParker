@@ -9,7 +9,7 @@ const run = loadApp();
 const coverageOf = run("coverageOf");
 const isComplete = run("isComplete");
 
-// A made-up class: `sure` students are Sure ("confident"), the rest are Shaky.
+// A made-up class: `sure` students are Confident ("confident"), the rest are Shaky.
 function makeClass(sure, total) {
   return {
     roster: Array.from({ length: total }, (_, i) => ({ id: `s${i}`, status: i < sure ? "confident" : "learning" })),
@@ -20,7 +20,7 @@ test("199 of 200 shows 99%, not 100%", () => {
   assert.equal(coverageOf(makeClass(199, 200)), 99);
 });
 
-test("every student Sure shows 100%", () => {
+test("every student Confident shows 100%", () => {
   assert.equal(coverageOf(makeClass(6, 6)), 100);
   assert.equal(coverageOf(makeClass(200, 200)), 100);
 });

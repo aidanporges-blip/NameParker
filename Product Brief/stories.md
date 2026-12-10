@@ -87,7 +87,7 @@ Scenario: Wrong name picked (goes wrong)
   Given a face is shown for a student Pascal believes he knows
   When he picks the wrong name
   Then he sees right away that it was wrong, and the correct name
-  And the student is marked Shaky, even if they were Sure before
+  And the student is marked Shaky, even if they were Confident before
 
 
 4. Resurface a missed name
@@ -101,7 +101,7 @@ Scenario: Missed name comes back
   Then that name reappears within the next two questions
 
 Scenario: The missed student is the only one left (goes wrong)
-  Given only one student in the round is not yet Sure
+  Given only one student in the round is not yet Confident
   When Pascal misses that student
   Then the same student is asked again straight away
   And the round does not stall waiting for two other questions
@@ -153,12 +153,12 @@ seconds of the "Class complete" sign / instructors reaching 100%
 
 Scenario: Last name learned
   Given Pascal knows every student in Section D except one
-  When he answers that last student correctly and they become Sure
+  When he answers that last student correctly and they become Confident
   Then he sees a full "Class complete!" card
   And Section D shows Complete with a green check on the Today screen
 
 Scenario: 199 of 200 (goes wrong)
-  Given a class of 200 where 199 students are Sure
+  Given a class of 200 where 199 students are Confident
   When Pascal opens the class
   Then coverage may round to 100%
   But the class is not marked complete, because one student is still Shaky
@@ -166,7 +166,7 @@ Scenario: 199 of 200 (goes wrong)
 Scenario: Slipping back (goes wrong)
   Given Section D is marked Complete
   When Pascal later misses a Section D student
-  Then Section D stops showing Complete until that student is Sure again
+  Then Section D stops showing Complete until that student is Confident again
 
 
 PROGRESS AND COVERAGE (from the usability test plan)

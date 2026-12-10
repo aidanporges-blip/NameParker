@@ -6,7 +6,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { loadApp } = require("../helpers/load-app");
 
-// Section D (6 students) with 5 Sure and one Shaky, in an untimed Easy round. Returns the Shaky student's name.
+// Section D (6 students) with 5 Confident and one Shaky, in an untimed Easy round. Returns the Shaky student's name.
 function practiceWithOneLeft(run) {
   return run(`(() => {
     resetAll();

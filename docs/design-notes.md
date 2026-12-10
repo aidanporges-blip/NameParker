@@ -193,6 +193,8 @@ Status words in the UI map to the stored values: Not practiced (New) = `new`, Sh
 
 **6. Pace** (`isBehindPace`; progress story)
 - Coverage is compared with how far through the 15-week term we are; more than 5 points behind shows "Behind pace".
+- Edge case handled: a class nobody has practiced yet (no name answered) gets no pace verdict. Today shows no "Behind pace" for it, and its class page says "Not started" (`isStarted`). Before 10 December every untouched class showed "Behind pace" from the first load, which the course audit pointed out could teach people to ignore it.
+- Tested: `tests/unit/navigation.test.js` (an untouched class is Not started even in week 10; one answered name starts it; a started class behind pace says so).
 - Not handled yet: the week is set by hand in Moderator controls, not from a real calendar.
 
 ---
@@ -260,19 +262,19 @@ Open https://aidanporges-blip.github.io/NameParker/ on a phone (or at 375 × 812
 
 **Measuring the OECs:** every phone that runs the live app sends an anonymous copy of its session log to the team's "Guess hoo? session log" Sheet (C3), unless the tester turns sending off. So we see rounds, answers and errors from testers' own phones without sitting next to them or collecting an export. Export log in Moderator controls still downloads one device's log as a CSV. The Sheet's **OEC summary** tab works out the OECs from the log with live formulas, so the numbers change as new sessions arrive. `npm run oec -- <file.csv>` (`tools/oec-report.js`, plain Node, tested in CI on the made-up `tests/fixtures/session-log-example.csv`) gives the same numbers from an exported log or a CSV downloaded from the Sheet, except week-one activation, which is only on the tab for now.
 
-**Real numbers on 6 December** (OEC summary tab): 13 devices, 20 rounds started (15 ended early, 4 with no end recorded), 122 answers, no errors.
+**Real numbers on 10 December** (OEC summary tab): 17 devices, 44 rounds started (32 ended early, 9 with no end recorded), 215 answers, 48 cold call lists, no errors.
 
 | OEC | Result |
 | --- | --- |
-| Faces answered within 10 seconds | 119 of 122 (98%) |
-| First face within 10 seconds of tapping the class | 11 of 17 (65%); median 6.5 s |
-| Previously missed names later answered correctly | 7 of 8 (88%) |
-| Timed rounds that ran to the end of their time | 1 of 3 (33%); the other 17 rounds were untimed |
-| Class complete, then practice ended within 30 seconds | 5 of 5 (100%) |
-| Devices that generated a cold-call list | 4 of 13 (31%) |
-| Week-one activation: devices that started three rounds within seven days of their first round (hypothesis 1) | 2 of 11 (18%); the line in the sand is 40% |
+| Faces answered within 10 seconds | 210 of 215 (98%) |
+| First face within 10 seconds of tapping the class | 16 of 33 (48%); median 10.4 s |
+| Previously missed names later answered correctly | 19 of 28 (68%) |
+| Timed rounds that ran to the end of their time | 3 of 14 (21%); the other 30 rounds were untimed |
+| Class complete, then practice ended within 30 seconds | 9 of 9 (100%) |
+| Devices that generated a cold-call list | 9 of 17 (53%) |
+| Week-one activation: devices that started three rounds within seven days of their first round (hypothesis 1) | 5 of 14 (36%); the line in the sand is 40% |
 
-**How far these numbers go:** the 13 devices belong to the team and the testers we recruited, not a pilot cohort of instructors, so week-one activation shows the measurement works rather than testing hypothesis 1. A device stands in for an instructor, and setup isn't logged, so that row covers only the "three rounds" half. Most rounds are short and untimed, so the timed-round OEC rests on three rounds. Nothing alerts us when an error arrives; someone has to look at the Sheet.
+**How far these numbers go:** the 17 devices belong to the team and the testers we recruited, not a pilot cohort of instructors, so week-one activation shows the measurement works rather than testing hypothesis 1. A device stands in for an instructor, and setup isn't logged, so that row covers only the "three rounds" half. Most rounds are short and untimed, so the timed-round OEC rests on 14 rounds. Nothing alerts us when an error arrives; someone has to look at the Sheet.
 
 Two OECs need a moderator watching, because the log can't show them: whether the professor started the section they meant to, and whether they can name the still-shaky students after the readback.
 

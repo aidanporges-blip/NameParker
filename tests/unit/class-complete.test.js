@@ -7,14 +7,14 @@ const { loadApp } = require("../helpers/load-app");
 
 const isComplete = loadApp()("isComplete");
 
-// A made-up class: `sure` students are Sure ("confident"), the rest are Shaky.
+// A made-up class: `sure` students are Confident ("confident"), the rest are Shaky.
 function makeClass(sure, total) {
   return {
     roster: Array.from({ length: total }, (_, i) => ({ id: `s${i}`, status: i < sure ? "confident" : "learning" })),
   };
 }
 
-test("every student Sure (6 of 6) is complete", () => {
+test("every student Confident (6 of 6) is complete", () => {
   assert.equal(isComplete(makeClass(6, 6)), true);
 });
 

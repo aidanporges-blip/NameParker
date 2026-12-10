@@ -100,9 +100,27 @@ test("the card shows a headshot when the student has one, and is never saved", (
   assert.equal(run(`studentCard()`), "", "leaving the class closes the card");
 });
 
-test("a class behind pace says so on Today and on its class page", () => {
+test("a class nobody has practiced yet is Not started, never Behind pace", () => {
   const run = loadApp();
   run(`resetAll(); state.week = 10;`);
+  const row = run(`homeScreen()`).match(/data-arg="D"[\s\S]*?<\/button>/)[0];
+  assert.doesNotMatch(row, /Behind pace/);
+  run(`ACTIONS.pickSection("D")`);
+  assert.doesNotMatch(run(`classScreen()`), /Behind pace/);
+  assert.match(run(`classScreen()`), /Week 10 of 15 &middot; Not started/);
+  assert.equal(run(`isBehindPace(state.sections.D)`), false);
+});
+
+test("one missed answer starts the class, and then the pace check applies", () => {
+  const run = loadApp();
+  run(`resetAll(); state.week = 10; state.sections.D.roster[0].missedCount = 1; state.sections.D.roster[0].status = "learning";`);
+  assert.equal(run(`isStarted(state.sections.D)`), true);
+  assert.match(run(`homeScreen()`).match(/data-arg="D"[\s\S]*?<\/button>/)[0], /Behind pace/);
+});
+
+test("a class behind pace says so on Today and on its class page", () => {
+  const run = loadApp();
+  run(`resetAll(); state.week = 10; state.sections.D.roster[0].status = "learning";`);
   const row = run(`homeScreen()`).match(/data-arg="D"[\s\S]*?<\/button>/)[0];
   assert.match(row, /Behind pace/);
   run(`ACTIONS.pickSection("D")`);
